@@ -37,12 +37,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // #define DISABLE_BROWNOUT
 // -------------------------------------------------------------- //
 
-// ------------------------ Displays ---------------------------- //
-
-// Uncomment if your device is a Duino BlushyBox device
-// #define BLUSHYBOX
-// -------------------------------------------------------------- //
-
 // ---------------------- IoT examples -------------------------- //
 // https://github.com/revoxhere/duino-coin/wiki/Duino's-take-on-the-Internet-of-Things
 
@@ -62,9 +56,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // ESP32
 #ifndef LED_BUILTIN
   #define LED_BUILTIN 2
-#endif
-#if defined(BLUSHYBOX)
-  #define LED_BUILTIN 4
 #endif
 
 #define BLINK_SETUP_COMPLETE 2
@@ -102,34 +93,6 @@ extern unsigned int ping = 0;
   DHT extern dht(DHTPIN, DHTTYPE);
 #endif
 
-
-#if defined(BLUSHYBOX)
-    #define GAUGE_PIN 5
-    #define GAUGE_MAX 190
-    #define GAUGE_MIN 0
-    #define GAUGE_MAX_HR 200000
-    extern float hashrate_old = 0.0;
-
-    void gauge_set(float hashrate) {
-        float old = hashrate_old;
-        float new_val = hashrate;
-
-        if (hashrate_old == 0) {
-          float delta = (new_val - old) / 50;
-          for (int x=0; x < 50; x++) {
-              analogWrite(5, map(old + x*delta, 0, GAUGE_MAX_HR, GAUGE_MIN, GAUGE_MAX) + random(0, 10));
-              delay(20);
-          }
-        } else {
-          float delta = (new_val - old) / 10;
-          for (int x=0; x < 10; x++) {
-              analogWrite(5, map(old + x*delta, 0, GAUGE_MAX_HR, GAUGE_MIN, GAUGE_MAX) + random(0, 10));
-              delay(10);
-          }
-        }
-        hashrate_old = hashrate;
-    }
-#endif
 
 IPAddress DNS_SERVER(1, 1, 1, 1); // Cloudflare DNS server
 

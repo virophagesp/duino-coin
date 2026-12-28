@@ -128,11 +128,7 @@ private:
     WiFiClient client;
     String chipID = "";
 
-    #if defined(BLUSHYBOX)
-      String MINER_BANNER = "Official BlushyBox Miner (ESP32)";
-    #else
-      String MINER_BANNER = "Official ESP32 Miner";
-    #endif
+    String MINER_BANNER = "Official ESP32 Miner";
 
     uint8_t *hexStringToUint8Array(const String &hexString, uint8_t *uint8Array, const uint32_t arrayLength) {
         assert(hexString.length() >= arrayLength * 2);

@@ -66,15 +66,6 @@ void RestartESP(String msg) {
   abort();
 }
 
-#if defined(BLUSHYBOX)
-    Ticker blinker;
-    bool lastLedState = false;
-    void changeState() {
-      analogWrite(LED_BUILTIN, lastLedState ? 255 : 0);
-      lastLedState = !lastLedState;
-    }
-#endif
-
 namespace {
     MiningConfig *configuration = new MiningConfig(
         DUCO_USER,
@@ -319,25 +310,6 @@ void setup() {
         Serial.println("\n\nDuino-Coin " + String(configuration->MINER_VER));
     #endif
     pinMode(LED_BUILTIN, OUTPUT);
-
-    #if defined(BLUSHYBOX)
-        analogWrite(LED_BUILTIN, 255);
-        for (int i = 255; i > 0; i--) {
-          analogWrite(LED_BUILTIN, i);
-          delay(1);
-        }
-        pinMode(GAUGE_PIN, OUTPUT);
-      
-        // Gauge up and down effect on startup
-        for (int i = GAUGE_MIN; i < GAUGE_MAX; i++) {
-          analogWrite(GAUGE_PIN, i);
-          delay(10);
-        }
-        for (int i = GAUGE_MAX; i > GAUGE_MIN; i--) {
-          analogWrite(GAUGE_PIN, i);
-          delay(10);
-        }
-    #endif
 
     WALLET_ID = String(random(0, 2811)); // Needed for miner grouping in the wallet
     job = new MiningJob(0, configuration);
