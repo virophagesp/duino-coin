@@ -37,10 +37,7 @@ struct MiningConfig {
     String RIG_IDENTIFIER = "";
     String MINER_KEY = "";
     String MINER_VER = SOFTWARE_VERSION;
-    #if defined(ESP8266)
-        // "High-band" 8266 diff
-        String START_DIFF = "ESP8266H";
-    #elif defined(CONFIG_FREERTOS_UNICORE)
+    #if defined(CONFIG_FREERTOS_UNICORE)
         // Single core 32 diff
         String START_DIFF = "ESP32S";
     #else
@@ -175,13 +172,7 @@ private:
     WiFiClient client;
     String chipID = "";
 
-    #if defined(ESP8266)
-        #if defined(BLUSHYBOX)
-          String MINER_BANNER = "Official BlushyBox Miner (ESP8266)";
-        #else
-          String MINER_BANNER = "Official ESP8266 Miner";
-        #endif
-    #elif defined(CONFIG_FREERTOS_UNICORE)
+    #if defined(CONFIG_FREERTOS_UNICORE)
         String MINER_BANNER = "Official ESP32-S2 Miner";
     #else
         #if defined(BLUSHYBOX)
@@ -203,31 +194,20 @@ private:
     void generateRigIdentifier() {
         String AutoRigName = "";
 
-        #if defined(ESP8266)
-            chipID = String(ESP.getChipId(), HEX);
+        uint64_t chip_id = ESP.getEfuseMac();
+        uint16_t chip = (uint16_t)(chip_id >> 32); // Prepare to print a 64 bit value into a char array
+        char fullChip[23];
+        snprintf(fullChip, 23, "%04X%08X", chip,
+                (uint32_t)chip_id); // Store the (actually) 48 bit chip_id into a char array
 
-            if (strcmp(config->RIG_IDENTIFIER.c_str(), "Auto") != 0)
-                return;
+        chipID = String(fullChip);
 
-            AutoRigName = "ESP8266-" + chipID;
-            AutoRigName.toUpperCase();
-            config->RIG_IDENTIFIER = AutoRigName.c_str();
-        #else
-            uint64_t chip_id = ESP.getEfuseMac();
-            uint16_t chip = (uint16_t)(chip_id >> 32); // Prepare to print a 64 bit value into a char array
-            char fullChip[23];
-            snprintf(fullChip, 23, "%04X%08X", chip,
-                    (uint32_t)chip_id); // Store the (actually) 48 bit chip_id into a char array
-
-            chipID = String(fullChip);
-
-            if (strcmp(config->RIG_IDENTIFIER.c_str(), "Auto") != 0)
-                return;
-            // Autogenerate ID if required
-            AutoRigName = "ESP32-" + String(fullChip);
-            AutoRigName.toUpperCase();
-            config->RIG_IDENTIFIER = AutoRigName.c_str();
-        #endif 
+        if (strcmp(config->RIG_IDENTIFIER.c_str(), "Auto") != 0)
+            return;
+        // Autogenerate ID if required
+        AutoRigName = "ESP32-" + String(fullChip);
+        AutoRigName.toUpperCase();
+        config->RIG_IDENTIFIER = AutoRigName.c_str();
         #if defined(SERIAL_PRINTING)
           Serial.println("Core [" + String(core) + "] - Rig identifier: "
                           + config->RIG_IDENTIFIER);

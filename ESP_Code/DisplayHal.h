@@ -192,18 +192,12 @@
 
       #if defined(DISPLAY_16X2)
           lcd.clear();
-          #if defined(ESP8266)
-            lcd.print("ESP8266 ");
-          #elif defined(CONFIG_FREERTOS_UNICORE)
+          #if defined(CONFIG_FREERTOS_UNICORE)
             lcd.print("ESP32S2 ");
           #else
             lcd.print("ESP32 ");
           #endif
-          #if defined(ESP8266)
-            lcd.print(String(ESP.getCpuFreqMHz()).c_str());
-          #else
-            lcd.print(String(getCpuFrequencyMhz()).c_str());
-          #endif
+          lcd.print(String(getCpuFrequencyMhz()).c_str());
           lcd.print(" MHz");
 
           lcd.setCursor(0, 1);
@@ -215,19 +209,13 @@
           
           u8g2.setFont(u8g2_font_profont15_tr);
           u8g2.setCursor(2, 13);
-          #if defined(ESP8266)
-            u8g2.print("ESP8266 ");
-          #elif defined(CONFIG_FREERTOS_UNICORE)
+          #if defined(CONFIG_FREERTOS_UNICORE)
             u8g2.print("ESP32S2/C3 ");
           #else
             u8g2.print("ESP32 ");
           #endif
   
-          #if defined(ESP8266)
-            u8g2.print(String(ESP.getCpuFreqMHz()).c_str());
-          #else
-            u8g2.print(String(getCpuFrequencyMhz()).c_str());
-          #endif
+          u8g2.print(String(getCpuFrequencyMhz()).c_str());
           u8g2.print(" MHz");
   
           u8g2.setFont(u8g2_font_profont10_tr);
@@ -284,18 +272,12 @@
           tft.setTextColor(DUCO_GOLD, BLACK);
           tft.setTextSize(landscape ? 3 : 2);
           tft.setCursor(10, 15);
-          #if defined(ESP8266)
-            tft.print("ESP8266 ");
-          #elif defined(CONFIG_FREERTOS_UNICORE)
+          #if defined(CONFIG_FREERTOS_UNICORE)
             tft.print("ESP32S2/C3 ");
           #else
             tft.print("ESP32 ");
           #endif
-          #if defined(ESP8266)
-            tft.print(String(ESP.getCpuFreqMHz()).c_str());
-          #else
-            tft.print(String(getCpuFrequencyMhz()).c_str());
-          #endif
+          tft.print(String(getCpuFrequencyMhz()).c_str());
           tft.print(" MHz");
 
           // Separator
@@ -355,9 +337,7 @@
           u8g2.clearBuffer();
           u8g2.drawXBMP(-1, 3, 41, 45, image_duco_logo_big_bits);
           u8g2.setFont(u8g2_font_t0_16b_tr);
-          #if defined(ESP8266)
-              u8g2.drawStr(42, 27, "ESP8266");
-          #elif defined(CONFIG_FREERTOS_UNICORE)
+          #if defined(CONFIG_FREERTOS_UNICORE)
               u8g2.drawStr(42, 27, "ESP32S2/C3");
           #else
               u8g2.drawStr(42, 27, "ESP32");
@@ -402,9 +382,7 @@
           tft.setTextColor(WHITE, BLACK);
           tft.setTextSize(landscape ? 3 : 2);
           tft.setCursor(landscape ? 50 : 10, landscape ? 45 : 40);
-          #if defined(ESP8266)
-            tft.print("ESP8266");
-          #elif defined(CONFIG_FREERTOS_UNICORE)
+          #if defined(CONFIG_FREERTOS_UNICORE)
             tft.print("ESP32S2/C3");
           #else
             tft.print("ESP32");

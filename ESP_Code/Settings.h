@@ -95,10 +95,7 @@ extern const char PASSWORD[] = "PASSW0RD";
 // You generally do not need to edit stuff below this line
 // unless you're know what you're doing.
 
-#if defined(ESP8266)
-    // ESP8266
-    #define LED_BUILTIN 2
-#elif defined(CONFIG_FREERTOS_UNICORE) 
+#if defined(CONFIG_FREERTOS_UNICORE) 
     #if defined(CONFIG_IDF_TARGET_ESP32C3)
       // ESP32-C3
       #define LED_BUILTIN 8
@@ -207,11 +204,7 @@ extern unsigned int ping = 0;
     #define GAUGE_PIN 5
     #define GAUGE_MAX 190
     #define GAUGE_MIN 0
-    #if defined(ESP8266)
-      #define GAUGE_MAX_HR 80000
-    #else
-      #define GAUGE_MAX_HR 200000
-    #endif
+    #define GAUGE_MAX_HR 200000
     extern float hashrate_old = 0.0;
 
     void gauge_set(float hashrate) {

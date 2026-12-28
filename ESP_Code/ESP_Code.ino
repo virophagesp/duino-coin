@@ -27,18 +27,11 @@
   https://github.com/revoxhere/duino-coin/issues/832 */
 #include <ArduinoJson.h>
 
-#if defined(ESP8266)
-    #include <ESP8266WiFi.h>
-    #include <ESP8266mDNS.h>
-    #include <ESP8266HTTPClient.h>
-    #include <ESP8266WebServer.h>
-#else
-    #include <ESPmDNS.h>
-    #include <WiFi.h>
-    #include <HTTPClient.h>
-    #include <WebServer.h>
-    #include <WiFiClientSecure.h>
-#endif
+#include <ESPmDNS.h>
+#include <WiFi.h>
+#include <HTTPClient.h>
+#include <WebServer.h>
+#include <WiFiClientSecure.h>
 
 #include <WiFiUdp.h>
 #include <ArduinoOTA.h>
@@ -63,17 +56,14 @@
   #include "DisplayHal.h"
 #endif
 
-#if !defined(ESP8266) && defined(DISABLE_BROWNOUT)
+#if defined(DISABLE_BROWNOUT)
     #include "soc/soc.h"
     #include "soc/rtc_cntl_reg.h"
 #endif
 
 // Auto adjust physical core count
 // (ESP32-S2/C3 have 1 core, ESP32 has 2 cores, ESP8266 has 1 core)
-#if defined(ESP8266)
-    #define CORE 1
-    typedef ESP8266WebServer WebServer;
-#elif defined(CONFIG_FREERTOS_UNICORE)
+#if defined(CONFIG_FREERTOS_UNICORE)
     #define CORE 1
 #else
     #define CORE 2
@@ -146,12 +136,8 @@ void RestartESP(String msg) {
     display_info("Restarting ESP...");
   #endif
 
-  #if defined(ESP8266)
-    ESP.reset();
-  #else
-    ESP.restart();
-    abort();
-  #endif
+  ESP.restart();
+  abort();
 }
 
 #if defined(BLUSHYBOX)
@@ -163,30 +149,11 @@ void RestartESP(String msg) {
     }
 #endif
 
-#if defined(ESP8266)
-    // WDT Loop 
-    // See lwdtcb() and lwdtFeed() below
-    Ticker lwdTimer;
-    
-    unsigned long lwdCurrentMillis = 0;
-    unsigned long lwdTimeOutMillis = LWD_TIMEOUT;
-
-    void ICACHE_RAM_ATTR lwdtcb(void) {
-      if ((millis() - lwdCurrentMillis > LWD_TIMEOUT) || (lwdTimeOutMillis - lwdCurrentMillis != LWD_TIMEOUT))
-        RestartESP("Loop WDT Failed!");
-    }
-    
-    void lwdtFeed(void) {
-      lwdCurrentMillis = millis();
-      lwdTimeOutMillis = lwdCurrentMillis + LWD_TIMEOUT;
-    }
-#else
-    void lwdtFeed(void) {
-      #if defined(SERIAL_PRINTING)
-        Serial.println("lwdtFeed()");
-      #endif
-    }
-#endif
+void lwdtFeed(void) {
+  #if defined(SERIAL_PRINTING)
+    Serial.println("lwdtFeed()");
+  #endif
+}
 
 namespace {
     MiningConfig *configuration = new MiningConfig(
@@ -375,9 +342,7 @@ namespace {
         }
         VerifyWifi();
         
-        #if !defined(ESP8266)
-              WiFi.config(WiFi.localIP(), WiFi.gatewayIP(), WiFi.subnetMask(), DNS_SERVER);
-        #endif
+        WiFi.config(WiFi.localIP(), WiFi.gatewayIP(), WiFi.subnetMask(), DNS_SERVER);
 
         #if defined(SERIAL_PRINTING)
             Serial.println("\n\nSuccessfully connected to WiFi");
@@ -449,9 +414,7 @@ namespace {
              s.replace("@@SHARES@@", String(share_count));
              s.replace("@@NODE@@", String(node_id));
              
-             #if defined(ESP8266)
-                 s.replace("@@DEVICE@@", "ESP8266");
-             #elif defined(CONFIG_FREERTOS_UNICORE)
+             #if defined(CONFIG_FREERTOS_UNICORE)
                  s.replace("@@DEVICE@@", "ESP32-S2/C3");
              #else
                  s.replace("@@DEVICE@@", "ESP32");
@@ -555,7 +518,7 @@ void task2_func(void *) {
 }
 
 void setup() {
-    #if !defined(ESP8266) && defined(DISABLE_BROWNOUT)
+    #if defined(DISABLE_BROWNOUT)
         WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
     #endif
     
@@ -640,11 +603,7 @@ void setup() {
 
     WiFi.mode(WIFI_STA); // Setup ESP in client mode
     //WiFi.disconnect(true);
-    #if defined(ESP8266)
-        WiFi.setSleepMode(WIFI_NONE_SLEEP);
-    #else
-        WiFi.setSleep(false);
-    #endif
+    WiFi.setSleep(false);
     
     #if defined(CAPTIVE_PORTAL)
         preferences.begin("duino_config", false);
@@ -747,22 +706,8 @@ void setup() {
       server.begin();
     #endif
 
-    #if defined(ESP8266)
-        // Start the WDT watchdog
-        lwdtFeed();
-        lwdTimer.attach_ms(LWD_TIMEOUT, lwdtcb);
-    #endif
-
-    #if defined(ESP8266)
-        // Fastest clock mode for 8266s
-        system_update_cpu_freq(160);
-        os_update_cpu_frequency(160);
-        // Feed the watchdog
-        lwdtFeed();
-    #else
-        // Fastest clock mode for 32s
-        setCpuFrequencyMhz(240);
-    #endif
+    // Fastest clock mode for 32s
+    setCpuFrequencyMhz(240);
 
     job[0]->blink(BLINK_SETUP_COMPLETE);
 
@@ -816,7 +761,7 @@ void single_core_loop() {
 }
 
 void loop() {
-  #if defined(ESP8266) || defined(CONFIG_FREERTOS_UNICORE)
+  #if defined(CONFIG_FREERTOS_UNICORE)
     single_core_loop();
   #endif
   delay(10);
