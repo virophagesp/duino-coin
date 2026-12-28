@@ -48,10 +48,6 @@
   #include <ETH.h>
 #endif
 
-#if defined(WEB_DASHBOARD)
-  #include "Dashboard.h"
-#endif
-
 #if defined(DISPLAY_SSD1306) || defined(DISPLAY_16X2) || defined(DISPLAY_ST7789)
   #include "DisplayHal.h"
 #endif
@@ -75,10 +71,6 @@
     TaskHandle_t Task1;
     TaskHandle_t Task2;
 #endif
-
-#if defined(WEB_DASHBOARD)
-    WebServer server(80);
-#endif 
 
 #if defined(CAPTIVE_PORTAL)
   #include <FS.h> // This needs to be first, or it all crashes and burns...
@@ -397,62 +389,6 @@ namespace {
         ArduinoOTA.begin();
     }
 
-    #if defined(WEB_DASHBOARD)
-        void dashboard() {
-             #if defined(SERIAL_PRINTING)
-               Serial.println("Handling HTTP client");
-             #endif
-             String s = WEBSITE;
-             #ifdef USE_LAN
-              s.replace("@@IP_ADDR@@", ETH.localIP().toString());
-             #else
-              s.replace("@@IP_ADDR@@", WiFi.localIP().toString());
-             #endif
-  
-             s.replace("@@HASHRATE@@", String((hashrate+hashrate_core_two) / 1000));
-             s.replace("@@DIFF@@", String(difficulty / 100));
-             s.replace("@@SHARES@@", String(share_count));
-             s.replace("@@NODE@@", String(node_id));
-             
-             #if defined(CONFIG_FREERTOS_UNICORE)
-                 s.replace("@@DEVICE@@", "ESP32-S2/C3");
-             #else
-                 s.replace("@@DEVICE@@", "ESP32");
-             #endif
-             
-             s.replace("@@ID@@", String(RIG_IDENTIFIER));
-             s.replace("@@MEMORY@@", String(ESP.getFreeHeap()));
-             s.replace("@@VERSION@@", String(SOFTWARE_VERSION));
-
-             #if defined(CAPTIVE_PORTAL)
-                 s.replace("@@RESET_SETTINGS@@", "&bull; <a href='/reset'>Reset settings</a>");
-             #else
-                 s.replace("@@RESET_SETTINGS@@", "");
-             #endif
-
-             #if defined(USE_DS18B20)
-                 sensors.requestTemperatures(); 
-                 float temp = sensors.getTempCByIndex(0);
-                 s.replace("@@SENSOR@@", "DS18B20: " + String(temp) + "*C");
-             #elif defined(USE_DHT)
-                 float temp = dht.readTemperature();
-                 float hum = dht.readHumidity();
-                 s.replace("@@SENSOR@@", "DHT11/22: " + String(temp) + "*C, " + String(hum) + "rh%");
-             #elif defined(USE_HSU07M)
-                 float temp = read_hsu07m();
-                 s.replace("@@SENSOR@@", "HSU07M: " + String(temp) + "*C");
-             #elif defined(USE_INTERNAL_SENSOR)
-                 float temp = 0;
-                 temp_sensor_read_celsius(&temp);
-                 s.replace("@@SENSOR@@", "CPU: " + String(temp) + "*C");
-             #else
-                 s.replace("@@SENSOR@@", "None");
-             #endif
-                 
-             server.send(200, "text/html", s);
-        }
-    #endif
-
 } // End of namespace
 
 MiningJob *job[CORE];
@@ -682,30 +618,6 @@ void setup() {
     #endif
     SetupOTA();
 
-    #if defined(WEB_DASHBOARD)
-      if (!MDNS.begin(RIG_IDENTIFIER)) {
-        #if defined(SERIAL_PRINTING)
-          Serial.println("mDNS unavailable");
-        #endif
-      }
-      MDNS.addService("http", "tcp", 80);
-      #if defined(SERIAL_PRINTING)
-        #ifdef USE_LAN
-          Serial.println("Configured mDNS for dashboard on http://" + String(RIG_IDENTIFIER) 
-                     + ".local (or http://" + ETH.localIP().toString() + ")");
-        #else
-          Serial.println("Configured mDNS for dashboard on http://" + String(RIG_IDENTIFIER) 
-                     + ".local (or http://" + WiFi.localIP().toString() + ")");
-        #endif
-      #endif
-
-      server.on("/", dashboard);
-      #if defined(CAPTIVE_PORTAL)
-        server.on("/reset", reset_settings);
-      #endif
-      server.begin();
-    #endif
-
     // Fastest clock mode for 32s
     setCpuFrequencyMhz(240);
 
@@ -724,9 +636,6 @@ void setup() {
 void system_events_func(void* parameter) {
   while (true) {
     delay(10);
-    #if defined(WEB_DASHBOARD)
-      server.handleClient();
-    #endif
     ArduinoOTA.handle();
   }
 }
@@ -755,9 +664,6 @@ void single_core_loop() {
 
     VerifyWifi();
     ArduinoOTA.handle();
-    #if defined(WEB_DASHBOARD) 
-        server.handleClient();
-    #endif
 }
 
 void loop() {

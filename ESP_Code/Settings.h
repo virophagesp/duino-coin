@@ -17,9 +17,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // -------------------------------------------------------------- //
 
 // -------------------- Advanced options ------------------------ //
-// Uncomment if you want to host the dashboard page (available on ESPs IP address and mDNS)
-// #define WEB_DASHBOARD
-
 // Comment out the line below if you wish to disable LED blinking
 #define LED_BLINKING
 

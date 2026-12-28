@@ -237,9 +237,6 @@
           #if defined(SERIAL_PRINTING)
             features_str += "Serial ";
           #endif
-          #if defined(WEB_DASHBOARD)
-            features_str += "Webserver ";
-          #endif
           #if defined(DISPLAY_16X2)
             features_str += "LCD16X2 ";
           #endif
@@ -307,9 +304,6 @@
           #endif
           #if defined(SERIAL_PRINTING)
             features_str += "Serial ";
-          #endif
-          #if defined(WEB_DASHBOARD)
-            features_str += "Webserver ";
           #endif
           #if defined(DISPLAY_ST7789)
             features_str += "ST7789 ";
