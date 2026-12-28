@@ -60,16 +60,12 @@
 // Auto adjust physical core count
 // (ESP32-S2/C3 have 1 core, ESP32 has 2 cores, ESP8266 has 1 core)
 #if defined(CONFIG_FREERTOS_UNICORE)
-    #define CORE 1
 #else
-    #define CORE 2
     // Install TridentTD_EasyFreeRTOS32 if you get an error
     #include <TridentTD_EasyFreeRTOS32.h>
 
     void Task1Code( void * parameter );
-    void Task2Code( void * parameter );
     TaskHandle_t Task1;
-    TaskHandle_t Task2;
 #endif
 
 #if defined(CAPTIVE_PORTAL)
@@ -154,9 +150,7 @@ namespace {
         MINER_KEY
     );
 
-    #if defined(ESP32) && CORE == 2
-      EasyMutex mutexClientData, mutexConnectToServer;
-    #endif
+    EasyMutex mutexClientData, mutexConnectToServer;
 
     #ifdef USE_LAN
       static bool eth_connected = false;
@@ -391,66 +385,31 @@ namespace {
 
 } // End of namespace
 
-MiningJob *job[CORE];
-
-#if CORE == 2
-  EasyFreeRTOS32 task1, task2;
-#endif
+MiningJob *job[1];
 
 void task1_func(void *) {
-    #if defined(ESP32) && CORE == 2
-      VOID SETUP() { }
+    VOID SETUP() { }
 
-      VOID LOOP() {
-        job[0]->mine();
+    VOID LOOP() {
+      job[0]->mine();
 
-        #if defined(DISPLAY_SSD1306) || defined(DISPLAY_16X2) || defined(DISPLAY_ST7789)
-           float hashrate_float = (hashrate+hashrate_core_two) / 1000.0;
-           float accept_rate = (accepted_share_count / 0.01 / share_count);
-           
-           long millisecs = millis();
-           int uptime_secs = int((millisecs / 1000) % 60);
-           int uptime_mins = int((millisecs / (1000 * 60)) % 60);
-           int uptime_hours = int((millisecs / (1000 * 60 * 60)) % 24);
-           String uptime = String(uptime_hours) + "h" + String(uptime_mins) + "m" + String(uptime_secs) + "s";
-           
-           float sharerate = share_count / (millisecs / 1000.0);
-          
-           display_mining_results(String(hashrate_float, 1), String(accepted_share_count), String(share_count), String(uptime), 
-                                  String(node_id), String(difficulty / 100), String(sharerate, 1),
-                                  String(ping), String(accept_rate, 1));
-        #endif
+      #if defined(DISPLAY_SSD1306) || defined(DISPLAY_16X2) || defined(DISPLAY_ST7789)
+         float hashrate_float = (hashrate+hashrate_core_two) / 1000.0;
+         float accept_rate = (accepted_share_count / 0.01 / share_count);
+         
+         long millisecs = millis();
+         int uptime_secs = int((millisecs / 1000) % 60);
+         int uptime_mins = int((millisecs / (1000 * 60)) % 60);
+         int uptime_hours = int((millisecs / (1000 * 60 * 60)) % 24);
+         String uptime = String(uptime_hours) + "h" + String(uptime_mins) + "m" + String(uptime_secs) + "s";
+         
+         float sharerate = share_count / (millisecs / 1000.0);
+        
+         display_mining_results(String(hashrate_float, 1), String(accepted_share_count), String(share_count), String(uptime), 
+                                String(node_id), String(difficulty / 100), String(sharerate, 1),
+                                String(ping), String(accept_rate, 1));
+      #endif
       }
-    #endif
-}
-
-void task2_func(void *) {
-    #if defined(ESP32) && CORE == 2
-      VOID SETUP() {
-        job[1] = new MiningJob(1, configuration);
-      }
-
-      VOID LOOP() {
-        job[1]->mine();
-
-        #if defined(DISPLAY_SSD1306) || defined(DISPLAY_16X2) || defined(DISPLAY_ST7789)
-           float hashrate_float = (hashrate+hashrate_core_two) / 1000.0;
-           float accept_rate = (accepted_share_count / 0.01 / share_count);
-           
-           long millisecs = millis();
-           int uptime_secs = int((millisecs / 1000) % 60);
-           int uptime_mins = int((millisecs / (1000 * 60)) % 60);
-           int uptime_hours = int((millisecs / (1000 * 60 * 60)) % 24);
-           String uptime = String(uptime_hours) + "h" + String(uptime_mins) + "m" + String(uptime_secs) + "s";
-           
-           float sharerate = share_count / (millisecs / 1000.0);
-    
-           display_mining_results(String(hashrate_float, 1), String(accepted_share_count), String(share_count), String(uptime), 
-                                  String(node_id), String(difficulty / 100), String(sharerate, 1),
-                                  String(ping), String(accept_rate, 1));
-        #endif
-      }
-    #endif
 }
 
 void setup() {
@@ -489,7 +448,6 @@ void setup() {
         delay(2500);
     #endif
 
-    assert(CORE == 1 || CORE == 2);
     WALLET_ID = String(random(0, 2811)); // Needed for miner grouping in the wallet
     job[0] = new MiningJob(0, configuration);
 
@@ -601,14 +559,11 @@ void setup() {
 
     job[0]->blink(BLINK_SETUP_COMPLETE);
 
-    #if defined(ESP32) && CORE == 2
-      mutexClientData = xSemaphoreCreateMutex();
-      mutexConnectToServer = xSemaphoreCreateMutex();
+    mutexClientData = xSemaphoreCreateMutex();
+    mutexConnectToServer = xSemaphoreCreateMutex();
 
-      xTaskCreatePinnedToCore(system_events_func, "system_events_func", 10000, NULL, 1, NULL, 0);
-      xTaskCreatePinnedToCore(task1_func, "task1_func", 10000, NULL, 1, &Task1, 0);
-      xTaskCreatePinnedToCore(task2_func, "task2_func", 10000, NULL, 1, &Task2, 1);
-    #endif
+    xTaskCreatePinnedToCore(system_events_func, "system_events_func", 10000, NULL, 1, NULL, 0);
+    xTaskCreatePinnedToCore(task1_func, "task1_func", 10000, NULL, 1, &Task1, 0);
 }
 
 void system_events_func(void* parameter) {
