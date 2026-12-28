@@ -243,9 +243,6 @@
           #if defined(DISPLAY_SSD1306)
             features_str += "SSD1306 ";
           #endif
-          #if defined(USE_INTERNAL_SENSOR)
-            features_str += "Int. sensor ";
-          #endif
           #if defined(USE_DS18B20)
             features_str += "DS18B20 ";
           #endif
@@ -307,9 +304,6 @@
           #endif
           #if defined(DISPLAY_ST7789)
             features_str += "ST7789 ";
-          #endif
-          #if defined(USE_INTERNAL_SENSOR)
-            features_str += "Int.sensor ";
           #endif
           #if defined(USE_DS18B20)
             features_str += "DS18B20 ";

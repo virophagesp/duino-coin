@@ -69,12 +69,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // ---------------------- IoT examples -------------------------- //
 // https://github.com/revoxhere/duino-coin/wiki/Duino's-take-on-the-Internet-of-Things
 
-// Uncomment the line below if you wish to use the internal temperature sensor (Duino IoT example)
-// Only ESP32-S2, -S3, -H2, -C2, -C3, -C6 and some old models have one!
-// More info: https://www.espboards.dev/blog/esp32-inbuilt-temperature-sensor/
-// NOTE: Mining performance will decrease by about 20 kH/s!
-// #define USE_INTERNAL_SENSOR
-
 // Uncomment the line below if you wish to use a DS18B20 temperature sensor (Duino IoT example)
 // NOTE: Mining performance should stay the same
 // #define USE_DS18B20
@@ -122,10 +116,6 @@ extern unsigned long accepted_share_count = 0;
 extern String node_id = "";
 extern String WALLET_ID = "";
 extern unsigned int ping = 0;
-
-#if defined(USE_INTERNAL_SENSOR)
-  #include "driver/temp_sensor.h"
-#endif
 
 #if defined(USE_DS18B20)
   // Install OneWire and DallasTemperature libraries if you get an error

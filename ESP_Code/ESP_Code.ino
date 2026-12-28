@@ -522,21 +522,6 @@ void setup() {
         #endif
     #endif
 
-    #if defined(USE_INTERNAL_SENSOR)
-       #if defined(SERIAL_PRINTING)
-         Serial.println("Initializing internal ESP32 temperature sensor (Duino IoT)");
-       #endif
-       temp_sensor_config_t temp_sensor = TSENS_CONFIG_DEFAULT();
-       temp_sensor.dac_offset = TSENS_DAC_L2;
-       temp_sensor_set_config(temp_sensor);
-       temp_sensor_start();
-       float result = 0;
-       temp_sensor_read_celsius(&result);
-       #if defined(SERIAL_PRINTING)
-         Serial.println("Test reading: " + String(result) + "°C");
-       #endif
-    #endif
-
     WiFi.mode(WIFI_STA); // Setup ESP in client mode
     //WiFi.disconnect(true);
     WiFi.setSleep(false);
