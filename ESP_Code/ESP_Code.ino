@@ -515,13 +515,6 @@ void setup() {
         #endif
     #endif
 
-    #if defined(USE_HSU07M)
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Initializing HSU07M sensor (Duino IoT)");
-          Serial.println("Test reading: " + String(read_hsu07m()) + "°C");
-        #endif
-    #endif
-
     WiFi.mode(WIFI_STA); // Setup ESP in client mode
     //WiFi.disconnect(true);
     WiFi.setSleep(false);

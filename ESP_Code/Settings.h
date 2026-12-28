@@ -76,10 +76,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // Uncomment the line below if you wish to use a DHT11/22 temperature and humidity sensor (Duino IoT example)
 // NOTE: Mining performance should stay the same
 // #define USE_DHT
-
-// Uncomment the line below if you wish to use a HSU07M sensor (Duino IoT Example)
-// NOTE: Untested as of right now
-// #define USE_HSU07M
 // -------------------------------------------------------------- //
 
 // ---------------- Variables and definitions ------------------- //
@@ -164,27 +160,6 @@ extern unsigned int ping = 0;
     
     // initialize the library
     TFT_eSPI tft = TFT_eSPI();
-#endif
-
-#if defined(USE_HSU07M)
-    #include "Wire.h"
-    #define HSU07M_ADDRESS 0x4B // Change this if your sensor has a different address
-
-    float read_hsu07m() {
-      Wire.beginTransmission(HSU07M_ADDRESS);
-      Wire.write(0x00);
-      Wire.endTransmission();
-      delay(100);
-      Wire.requestFrom(HSU07M_ADDRESS, 2);
-      if(Wire.available() >= 2) {
-          byte tempMSB = Wire.read();
-          byte tempLSB = Wire.read();
-          int tempRaw = (tempMSB << 8) | tempLSB;
-          float tempC = (tempRaw / 16.0) - 40.0;
-          return tempC;
-      }
-      return -1.0;
-    }
 #endif
 
 #if defined(BLUSHYBOX)
