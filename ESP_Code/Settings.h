@@ -20,10 +20,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // Replace HIGH with LOW to switch light off during mining, only works if LED blinking disabled
 #define LED_DEFAULT HIGH
 
-// Uncomment if you want to use LAN8720. WLAN-credentials will be ignored using LAN
-// Select correct Board in ArduinoIDE!!! Really!
-// #define USE_LAN
-
 // Comment out the line below if you wish to disable Serial printing
 #define SERIAL_PRINTING
 

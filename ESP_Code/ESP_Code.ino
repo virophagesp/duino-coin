@@ -44,10 +44,6 @@
 #include "MiningJob.h"
 #include "Settings.h"
 
-#ifdef USE_LAN
-  #include <ETH.h>
-#endif
-
 // Install TridentTD_EasyFreeRTOS32 if you get an error
 #include <TridentTD_EasyFreeRTOS32.h>
 
@@ -70,10 +66,6 @@ namespace {
 
     EasyMutex mutexClientData, mutexConnectToServer;
 
-    #ifdef USE_LAN
-      static bool eth_connected = false;
-    #endif
-
     void UpdateHostPort(String input) {
         // Thanks @ricaun for the code
         DynamicJsonDocument doc(256);
@@ -90,27 +82,18 @@ namespace {
     }
 
     void VerifyWifi() {
-      #ifdef USE_LAN
-        while ((!eth_connected) || (ETH.localIP() == IPAddress(0, 0, 0, 0))) {
+      while (WiFi.status() != WL_CONNECTED 
+              || WiFi.localIP() == IPAddress(0, 0, 0, 0)
+              || WiFi.localIP() == IPAddress(192, 168, 4, 2) 
+              || WiFi.localIP() == IPAddress(192, 168, 4, 3)) {
           #if defined(SERIAL_PRINTING)
-            Serial.println("Ethernet connection lost. Reconnect..." );
+            Serial.println("WiFi reconnecting...");
           #endif
-          SetupWifi();
-        }
-      #else
-        while (WiFi.status() != WL_CONNECTED 
-                || WiFi.localIP() == IPAddress(0, 0, 0, 0)
-                || WiFi.localIP() == IPAddress(192, 168, 4, 2) 
-                || WiFi.localIP() == IPAddress(192, 168, 4, 3)) {
-            #if defined(SERIAL_PRINTING)
-              Serial.println("WiFi reconnecting...");
-            #endif
-            WiFi.disconnect();
-            delay(500);
-            WiFi.reconnect();
-            delay(500);
-        }
-      #endif
+          WiFi.disconnect();
+          delay(500);
+          WiFi.reconnect();
+          delay(500);
+      }
     }
 
     String httpGetString(String URL) {
@@ -163,93 +146,29 @@ namespace {
         UpdateHostPort(input);
       }
 
-    #ifdef USE_LAN
-        void WiFiEvent(WiFiEvent_t event) {
-            switch (event) {
-              case ARDUINO_EVENT_ETH_START:
-                #if defined(SERIAL_PRINTING)
-                    Serial.println("ETH Started");
-                #endif
-                // The hostname must be set after the interface is started, but needs
-                // to be set before DHCP, so set it from the event handler thread.
-                ETH.setHostname("esp32-ethernet");
-                break;
-            case ARDUINO_EVENT_ETH_CONNECTED:
-                #if defined(SERIAL_PRINTING)
-                    Serial.println("ETH Connected");
-                #endif
-                break;
-            case ARDUINO_EVENT_ETH_GOT_IP:
-                #if defined(SERIAL_PRINTING)
-                    Serial.println("ETH Got IP");
-                #endif
-                eth_connected = true;
-                break;
-            case ARDUINO_EVENT_ETH_DISCONNECTED:
-                #if defined(SERIAL_PRINTING)
-                    Serial.println("ETH Disconnected");
-                #endif
-                eth_connected = false;
-                break;
-            case ARDUINO_EVENT_ETH_STOP:
-                #if defined(SERIAL_PRINTING)
-                    Serial.println("ETH Stopped");
-                #endif
-                eth_connected = false;
-                break;
-            default:
-                break;
-            }
-        }
-    #endif
-
     void SetupWifi() {
-      #ifdef USE_LAN
-        #if defined(SERIAL_PRINTING)
-            Serial.println("Connecting to Ethernet...");
-        #endif
-        WiFi.onEvent(WiFiEvent);  // Will call WiFiEvent() from another thread.
-        ETH.begin();
-        
-        while (!eth_connected) {
-            delay(500);
-            #if defined(SERIAL_PRINTING)
-                Serial.print(".");
-            #endif
-        }
+      #if defined(SERIAL_PRINTING)
+          Serial.println("Connecting to: " + String(SSID));
+      #endif
+      
+      WiFi.begin(SSID, PASSWORD);
+      while(WiFi.status() != WL_CONNECTED) {
+          #if defined(SERIAL_PRINTING)
+            Serial.print(".");
+          #endif
+          delay(100);
+      }
+      VerifyWifi();
+      
+      WiFi.config(WiFi.localIP(), WiFi.gatewayIP(), WiFi.subnetMask(), DNS_SERVER);
 
-        #if defined(SERIAL_PRINTING)
-            Serial.println("\n\nSuccessfully connected to Ethernet");
-            Serial.println("Local IP address: " + ETH.localIP().toString());
-            Serial.println("Rig name: " + String(RIG_IDENTIFIER));
-            Serial.println();
-        #endif
-
-      #else
-        #if defined(SERIAL_PRINTING)
-            Serial.println("Connecting to: " + String(SSID));
-        #endif
-        
-        WiFi.begin(SSID, PASSWORD);
-        while(WiFi.status() != WL_CONNECTED) {
-            #if defined(SERIAL_PRINTING)
-              Serial.print(".");
-            #endif
-            delay(100);
-        }
-        VerifyWifi();
-        
-        WiFi.config(WiFi.localIP(), WiFi.gatewayIP(), WiFi.subnetMask(), DNS_SERVER);
-
-        #if defined(SERIAL_PRINTING)
-            Serial.println("\n\nSuccessfully connected to WiFi");
-            Serial.println("Rig name: " + String(RIG_IDENTIFIER));
-            Serial.println("Local IP address: " + WiFi.localIP().toString());
-            Serial.println("Gateway: " + WiFi.gatewayIP().toString());
-            Serial.println("DNS: " + WiFi.dnsIP().toString());
-            Serial.println();
-        #endif
-
+      #if defined(SERIAL_PRINTING)
+          Serial.println("\n\nSuccessfully connected to WiFi");
+          Serial.println("Rig name: " + String(RIG_IDENTIFIER));
+          Serial.println("Local IP address: " + WiFi.localIP().toString());
+          Serial.println("Gateway: " + WiFi.gatewayIP().toString());
+          Serial.println("DNS: " + WiFi.dnsIP().toString());
+          Serial.println();
       #endif
 
       SelectNode();
