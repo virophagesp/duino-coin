@@ -60,16 +60,7 @@ public:
     }
 
     void blink(uint8_t count, uint8_t pin = LED_BUILTIN) {
-        #if defined(LED_BLINKING)
-            uint8_t state = HIGH;
-
-            for (int x = 0; x < (count << 1); ++x) {
-                digitalWrite(pin, state ^= HIGH);
-                delay(50);
-            }
-        #else
-            digitalWrite(LED_BUILTIN, LED_DEFAULT);
-        #endif
+        digitalWrite(LED_BUILTIN, LED_DEFAULT);
     }
 
     bool max_micros_elapsed(unsigned long current, unsigned long max_elapsed) {
@@ -96,16 +87,6 @@ public:
 
         int start_time = micros();
         max_micros_elapsed(start_time, 0);
-        #if defined(LED_BLINKING)
-            #if defined(BLUSHYBOX)
-              for (int i = 0; i < 72; i++) {
-                analogWrite(LED_BUILTIN, i);
-                delay(1);
-              }
-            #else
-              digitalWrite(LED_BUILTIN, LOW);
-            #endif
-        #endif
         for (Counter<10> counter; counter < difficulty; ++counter) {
             DSHA1 ctx = *dsha1;
             ctx.write((const unsigned char *)counter.c_str(), counter.strlen()).finalize(hashArray);
@@ -124,17 +105,6 @@ public:
                 float elapsed_time_s = elapsed_time * .000001f;
                 share_count++;
 
-                #if defined(LED_BLINKING)
-                    #if defined(BLUSHYBOX)
-                        for (int i = 72; i > 0; i--) {
-                          analogWrite(LED_BUILTIN, i);
-                          delay(1);
-                        }
-                    #else
-                        digitalWrite(LED_BUILTIN, LED_DEFAULT);
-                    #endif
-                #endif
-
                 if (String(core) == "0") {
                     hashrate = counter / elapsed_time_s;
                     submit(counter, hashrate, elapsed_time_s);
@@ -142,10 +112,6 @@ public:
                     hashrate_core_two = counter / elapsed_time_s;
                     submit(counter, hashrate_core_two, elapsed_time_s);
                 }
-
-                #if defined(BLUSHYBOX)
-                    gauge_set(hashrate + hashrate_core_two);
-                #endif
                 
                 break;
             }

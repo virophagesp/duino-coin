@@ -17,9 +17,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // -------------------------------------------------------------- //
 
 // -------------------- Advanced options ------------------------ //
-// Comment out the line below if you wish to disable LED blinking
-#define LED_BLINKING
-
 // Replace HIGH with LOW to switch light off during mining, only works if LED blinking disabled
 #define LED_DEFAULT HIGH
 
