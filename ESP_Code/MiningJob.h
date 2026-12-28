@@ -37,13 +37,8 @@ struct MiningConfig {
     String RIG_IDENTIFIER = "";
     String MINER_KEY = "";
     String MINER_VER = SOFTWARE_VERSION;
-    #if defined(CONFIG_FREERTOS_UNICORE)
-        // Single core 32 diff
-        String START_DIFF = "ESP32S";
-    #else
-        // Normal 32 diff
-        String START_DIFF = "ESP32";
-    #endif
+    // Normal 32 diff
+    String START_DIFF = "ESP32";
 
     MiningConfig(String DUCO_USER, String RIG_IDENTIFIER, String MINER_KEY)
             : DUCO_USER(DUCO_USER), RIG_IDENTIFIER(RIG_IDENTIFIER), MINER_KEY(MINER_KEY) {}
@@ -115,16 +110,14 @@ public:
             DSHA1 ctx = *dsha1;
             ctx.write((const unsigned char *)counter.c_str(), counter.strlen()).finalize(hashArray);
             
-            #ifndef CONFIG_FREERTOS_UNICORE
-                #if defined(ESP32)
-                    #define SYSTEM_TIMEOUT 100000 // 10ms for esp32 looks like the lowest value without false watchdog triggers
-                #else 
-                    #define SYSTEM_TIMEOUT 500000 // 50ms for 8266 for same reason as above
-                #endif
-                if (max_micros_elapsed(micros(), SYSTEM_TIMEOUT)) {
-                    handleSystemEvents();
-                } 
+            #if defined(ESP32)
+                #define SYSTEM_TIMEOUT 100000 // 10ms for esp32 looks like the lowest value without false watchdog triggers
+            #else 
+                #define SYSTEM_TIMEOUT 500000 // 50ms for 8266 for same reason as above
             #endif
+            if (max_micros_elapsed(micros(), SYSTEM_TIMEOUT)) {
+                handleSystemEvents();
+            } 
 
             if (memcmp(getExpectedHash(), hashArray, 20) == 0) {
                 unsigned long elapsed_time = micros() - start_time;
@@ -169,14 +162,10 @@ private:
     WiFiClient client;
     String chipID = "";
 
-    #if defined(CONFIG_FREERTOS_UNICORE)
-        String MINER_BANNER = "Official ESP32-S2 Miner";
+    #if defined(BLUSHYBOX)
+      String MINER_BANNER = "Official BlushyBox Miner (ESP32)";
     #else
-        #if defined(BLUSHYBOX)
-          String MINER_BANNER = "Official BlushyBox Miner (ESP32)";
-        #else
-          String MINER_BANNER = "Official ESP32 Miner";
-        #endif
+      String MINER_BANNER = "Official ESP32 Miner";
     #endif
 
     uint8_t *hexStringToUint8Array(const String &hexString, uint8_t *uint8Array, const uint32_t arrayLength) {

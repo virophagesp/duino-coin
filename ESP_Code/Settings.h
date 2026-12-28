@@ -82,22 +82,12 @@ extern const char PASSWORD[] = "PASSW0RD";
 // You generally do not need to edit stuff below this line
 // unless you're know what you're doing.
 
-#if defined(CONFIG_FREERTOS_UNICORE) 
-    #if defined(CONFIG_IDF_TARGET_ESP32C3)
-      // ESP32-C3
-      #define LED_BUILTIN 8
-    #else
-      // ESP32-S2
-      #define LED_BUILTIN 15
-    #endif
-#else
-    // ESP32
-    #ifndef LED_BUILTIN
-      #define LED_BUILTIN 2
-    #endif
-    #if defined(BLUSHYBOX)
-      #define LED_BUILTIN 4
-    #endif
+// ESP32
+#ifndef LED_BUILTIN
+  #define LED_BUILTIN 2
+#endif
+#if defined(BLUSHYBOX)
+  #define LED_BUILTIN 4
 #endif
 
 #define BLINK_SETUP_COMPLETE 2

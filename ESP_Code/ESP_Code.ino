@@ -57,16 +57,11 @@
     #include "soc/rtc_cntl_reg.h"
 #endif
 
-// Auto adjust physical core count
-// (ESP32-S2/C3 have 1 core, ESP32 has 2 cores, ESP8266 has 1 core)
-#if defined(CONFIG_FREERTOS_UNICORE)
-#else
-    // Install TridentTD_EasyFreeRTOS32 if you get an error
-    #include <TridentTD_EasyFreeRTOS32.h>
+// Install TridentTD_EasyFreeRTOS32 if you get an error
+#include <TridentTD_EasyFreeRTOS32.h>
 
-    void Task1Code( void * parameter );
-    TaskHandle_t Task1;
-#endif
+void Task1Code( void * parameter );
+TaskHandle_t Task1;
 
 #if defined(CAPTIVE_PORTAL)
   #include <FS.h> // This needs to be first, or it all crashes and burns...
@@ -600,8 +595,5 @@ void single_core_loop() {
 }
 
 void loop() {
-  #if defined(CONFIG_FREERTOS_UNICORE)
-    single_core_loop();
-  #endif
   delay(10);
 }

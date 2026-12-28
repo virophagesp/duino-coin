@@ -192,11 +192,7 @@
 
       #if defined(DISPLAY_16X2)
           lcd.clear();
-          #if defined(CONFIG_FREERTOS_UNICORE)
-            lcd.print("ESP32S2 ");
-          #else
-            lcd.print("ESP32 ");
-          #endif
+          lcd.print("ESP32 ");
           lcd.print(String(getCpuFrequencyMhz()).c_str());
           lcd.print(" MHz");
 
@@ -209,11 +205,7 @@
           
           u8g2.setFont(u8g2_font_profont15_tr);
           u8g2.setCursor(2, 13);
-          #if defined(CONFIG_FREERTOS_UNICORE)
-            u8g2.print("ESP32S2/C3 ");
-          #else
-            u8g2.print("ESP32 ");
-          #endif
+          u8g2.print("ESP32 ");
   
           u8g2.print(String(getCpuFrequencyMhz()).c_str());
           u8g2.print(" MHz");
@@ -263,11 +255,7 @@
           tft.setTextColor(DUCO_GOLD, BLACK);
           tft.setTextSize(landscape ? 3 : 2);
           tft.setCursor(10, 15);
-          #if defined(CONFIG_FREERTOS_UNICORE)
-            tft.print("ESP32S2/C3 ");
-          #else
-            tft.print("ESP32 ");
-          #endif
+          tft.print("ESP32 ");
           tft.print(String(getCpuFrequencyMhz()).c_str());
           tft.print(" MHz");
 
@@ -319,11 +307,7 @@
           u8g2.clearBuffer();
           u8g2.drawXBMP(-1, 3, 41, 45, image_duco_logo_big_bits);
           u8g2.setFont(u8g2_font_t0_16b_tr);
-          #if defined(CONFIG_FREERTOS_UNICORE)
-              u8g2.drawStr(42, 27, "ESP32S2/C3");
-          #else
-              u8g2.drawStr(42, 27, "ESP32");
-          #endif
+          u8g2.drawStr(42, 27, "ESP32");
           u8g2.setFont(u8g2_font_t0_13b_tr);
           u8g2.drawStr(41, 14, "Duino-Coin");
           u8g2.setFont(u8g2_font_6x10_tr);
@@ -364,11 +348,7 @@
           tft.setTextColor(WHITE, BLACK);
           tft.setTextSize(landscape ? 3 : 2);
           tft.setCursor(landscape ? 50 : 10, landscape ? 45 : 40);
-          #if defined(CONFIG_FREERTOS_UNICORE)
-            tft.print("ESP32S2/C3");
-          #else
-            tft.print("ESP32");
-          #endif
+          tft.print("ESP32");
 
           // MINER label
           tft.setTextColor(DUCO_GOLD, BLACK);
