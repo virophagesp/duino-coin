@@ -38,11 +38,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 
 // Uncomment to disable ESP32 brownout detector if you're suffering from faulty insufficient power detection
 // #define DISABLE_BROWNOUT
-
-// Uncomment to enable WiFiManager captive portal in AP mode
-// The board will create its own network you connect to and change the settings
-// REQUIRES WiFiManager library by tzapu (https://github.com/tzapu/WiFiManager)
-// #define CAPTIVE_PORTAL
 // -------------------------------------------------------------- //
 
 // ------------------------ Displays ---------------------------- //
