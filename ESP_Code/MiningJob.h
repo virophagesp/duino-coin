@@ -278,28 +278,11 @@ private:
                           + String(config->DUCO_USER));
         #endif
 
-        #if defined(USE_DHT)
-            float temp = dht.readTemperature();
-            float hum = dht.readHumidity();
-            #if defined(SERIAL_PRINTING)
-              Serial.println("DHT reading: " + String(temp) + "°C");
-              Serial.println("DHT reading: " + String(hum) + "%");
-            #endif
-
-            client.print("JOB," +
-                         String(config->DUCO_USER) +
-                         SEP_TOKEN + config->START_DIFF + 
-                         SEP_TOKEN + String(config->MINER_KEY) + 
-                         SEP_TOKEN + "Temp:" + String(temp) + "*C" +
-                         IOT_TOKEN + "Hum:" + String(hum) + "%" +
-                         END_TOKEN);
-        #else
-            client.print("JOB," +
-                         String(config->DUCO_USER) +
-                         SEP_TOKEN + config->START_DIFF + 
-                         SEP_TOKEN + String(config->MINER_KEY) + 
-                         END_TOKEN);
-        #endif
+        client.print("JOB," +
+                     String(config->DUCO_USER) +
+                     SEP_TOKEN + config->START_DIFF + 
+                     SEP_TOKEN + String(config->MINER_KEY) + 
+                     END_TOKEN);
 
         waitForClientData();
         #if defined(SERIAL_PRINTING)

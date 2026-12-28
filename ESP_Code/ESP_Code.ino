@@ -224,17 +224,6 @@ void setup() {
     WALLET_ID = String(random(0, 2811)); // Needed for miner grouping in the wallet
     job = new MiningJob(0, configuration);
 
-    #if defined(USE_DHT)
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Initializing DHT sensor (Duino IoT)");
-        #endif
-        dht.begin();
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Test reading: " + String(dht.readHumidity()) + "% humidity");
-          Serial.println("Test reading: temperature " + String(dht.readTemperature()) + "°C");
-        #endif
-    #endif
-
     WiFi.mode(WIFI_STA); // Setup ESP in client mode
     //WiFi.disconnect(true);
     WiFi.setSleep(false);

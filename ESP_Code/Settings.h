@@ -30,14 +30,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 #define LWD_TIMEOUT 30000
 // -------------------------------------------------------------- //
 
-// ---------------------- IoT examples -------------------------- //
-// https://github.com/revoxhere/duino-coin/wiki/Duino's-take-on-the-Internet-of-Things
-
-// Uncomment the line below if you wish to use a DHT11/22 temperature and humidity sensor (Duino IoT example)
-// NOTE: Mining performance should stay the same
-// #define USE_DHT
-// -------------------------------------------------------------- //
-
 // ---------------- Variables and definitions ------------------- //
 // You generally do not need to edit stuff below this line
 // unless you're know what you're doing.
@@ -59,17 +51,6 @@ extern unsigned long accepted_share_count = 0;
 extern String node_id = "";
 extern String WALLET_ID = "";
 extern unsigned int ping = 0;
-
-#if defined(USE_DHT)
-  // Install "DHT sensor library" if you get an error
-  #include <DHT.h>
-  // Change 12 to the pin you've connected your sensor to
-  #define DHTPIN 12
-  // Set DHT11 or DHT22 type accordingly
-  #define DHTTYPE DHT11
-  
-  DHT extern dht(DHTPIN, DHTTYPE);
-#endif
 
 
 IPAddress DNS_SERVER(1, 1, 1, 1); // Cloudflare DNS server
