@@ -48,10 +48,6 @@
   #include <ETH.h>
 #endif
 
-#if defined(DISPLAY_ST7789)
-  #include "DisplayHal.h"
-#endif
-
 #if defined(DISABLE_BROWNOUT)
     #include "soc/soc.h"
     #include "soc/rtc_cntl_reg.h"
@@ -67,10 +63,6 @@ void RestartESP(String msg) {
   #if defined(SERIAL_PRINTING)
     Serial.println(msg);
     Serial.println("Restarting ESP...");
-  #endif
-
-  #if defined(DISPLAY_ST7789)
-    display_info("Restarting ESP...");
   #endif
 
   ESP.restart();
@@ -117,10 +109,6 @@ namespace {
 
         #if defined(SERIAL_PRINTING)
           Serial.println("Poolpicker selected the best mining node: " + node_id);
-        #endif
-
-        #if defined(DISPLAY_ST7789)
-          display_info(node_id);
         #endif
     }
 
@@ -169,9 +157,6 @@ namespace {
             #if defined(SERIAL_PRINTING)
                Serial.printf("Error fetching node from poolpicker: %s\n", https.errorToString(httpCode).c_str());
                VerifyWifi();
-            #endif
-            #if defined(DISPLAY_ST7789)
-              display_info(https.errorToString(httpCode));
             #endif
         }
         https.end();
@@ -290,9 +275,6 @@ namespace {
 
       #endif
 
-      #if defined(DISPLAY_ST7789)
-          display_info("Waiting for node...");
-      #endif
       SelectNode();
     }
 
@@ -341,24 +323,7 @@ void task1_func(void *) {
 
     VOID LOOP() {
       job[0]->mine();
-
-      #if defined(DISPLAY_ST7789)
-         float hashrate_float = (hashrate+hashrate_core_two) / 1000.0;
-         float accept_rate = (accepted_share_count / 0.01 / share_count);
-         
-         long millisecs = millis();
-         int uptime_secs = int((millisecs / 1000) % 60);
-         int uptime_mins = int((millisecs / (1000 * 60)) % 60);
-         int uptime_hours = int((millisecs / (1000 * 60 * 60)) % 24);
-         String uptime = String(uptime_hours) + "h" + String(uptime_mins) + "m" + String(uptime_secs) + "s";
-         
-         float sharerate = share_count / (millisecs / 1000.0);
-        
-         display_mining_results(String(hashrate_float, 1), String(accepted_share_count), String(share_count), String(uptime), 
-                                String(node_id), String(difficulty / 100), String(sharerate, 1),
-                                String(ping), String(accept_rate, 1));
-      #endif
-      }
+    }
 }
 
 void setup() {
@@ -391,12 +356,6 @@ void setup() {
         }
     #endif
 
-    #if defined(DISPLAY_ST7789)
-        screen_setup();
-        display_boot();
-        delay(2500);
-    #endif
-
     WALLET_ID = String(random(0, 2811)); // Needed for miner grouping in the wallet
     job[0] = new MiningJob(0, configuration);
 
@@ -426,9 +385,6 @@ void setup() {
     //WiFi.disconnect(true);
     WiFi.setSleep(false);
     
-    #if defined(DISPLAY_ST7789)
-      display_info("Waiting for WiFi...");
-    #endif
     SetupWifi();
     SetupOTA();
 
@@ -455,23 +411,6 @@ void single_core_loop() {
     job[0]->mine();
     
     lwdtFeed();
-    
-    #if defined(DISPLAY_ST7789)
-       float hashrate_float = (hashrate+hashrate_core_two) / 1000.0;
-       float accept_rate = (accepted_share_count / 0.01 / share_count);
-       
-       long millisecs = millis();
-       int uptime_secs = int((millisecs / 1000) % 60);
-       int uptime_mins = int((millisecs / (1000 * 60)) % 60);
-       int uptime_hours = int((millisecs / (1000 * 60 * 60)) % 24);
-       String uptime = String(uptime_hours) + "h" + String(uptime_mins) + "m" + String(uptime_secs) + "s";
-       
-       float sharerate = share_count / (millisecs / 1000.0);
-
-       display_mining_results(String(hashrate_float, 1), String(accepted_share_count), String(share_count), String(uptime), 
-                              String(node_id), String(difficulty / 100), String(sharerate, 1),
-                              String(ping), String(accept_rate, 1));
-    #endif
 
     VerifyWifi();
     ArduinoOTA.handle();

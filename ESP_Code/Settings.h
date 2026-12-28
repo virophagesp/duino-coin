@@ -44,9 +44,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 
 // Uncomment if your device is a Duino BlushyBox device
 // #define BLUSHYBOX
-
-// Uncomment to enable a ST7789 LCD screen, like t-display s3, on a direct bus to display mining info in real time
-// #define DISPLAY_ST7789
 // -------------------------------------------------------------- //
 
 // ---------------------- IoT examples -------------------------- //
@@ -108,13 +105,6 @@ extern unsigned int ping = 0;
   DHT extern dht(DHTPIN, DHTTYPE);
 #endif
 
-
-#if defined(DISPLAY_ST7789)
-    #include <TFT_eSPI.h>
-    
-    // initialize the library
-    TFT_eSPI tft = TFT_eSPI();
-#endif
 
 #if defined(BLUSHYBOX)
     #define GAUGE_PIN 5
