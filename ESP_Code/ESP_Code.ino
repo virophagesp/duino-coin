@@ -48,11 +48,6 @@
   #include <ETH.h>
 #endif
 
-#if defined(DISABLE_BROWNOUT)
-    #include "soc/soc.h"
-    #include "soc/rtc_cntl_reg.h"
-#endif
-
 // Install TridentTD_EasyFreeRTOS32 if you get an error
 #include <TridentTD_EasyFreeRTOS32.h>
 
@@ -301,10 +296,6 @@ namespace {
 MiningJob *job;
 
 void setup() {
-    #if defined(DISABLE_BROWNOUT)
-        WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
-    #endif
-    
     #if defined(SERIAL_PRINTING)
         Serial.begin(SERIAL_BAUDRATE);
         Serial.println("\n\nDuino-Coin " + String(configuration->MINER_VER));

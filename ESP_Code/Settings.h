@@ -32,9 +32,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 
 // ESP8266 WDT loop watchdog. Do not edit this value, but if you must - do not set it too low or it will falsely trigger during mining!
 #define LWD_TIMEOUT 30000
-
-// Uncomment to disable ESP32 brownout detector if you're suffering from faulty insufficient power detection
-// #define DISABLE_BROWNOUT
 // -------------------------------------------------------------- //
 
 // ---------------------- IoT examples -------------------------- //
