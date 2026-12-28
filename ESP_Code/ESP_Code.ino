@@ -56,9 +56,6 @@
 // Install TridentTD_EasyFreeRTOS32 if you get an error
 #include <TridentTD_EasyFreeRTOS32.h>
 
-void Task1Code( void * parameter );
-TaskHandle_t Task1;
-
 void RestartESP(String msg) {
   #if defined(SERIAL_PRINTING)
     Serial.println(msg);
@@ -77,12 +74,6 @@ void RestartESP(String msg) {
       lastLedState = !lastLedState;
     }
 #endif
-
-void lwdtFeed(void) {
-  #if defined(SERIAL_PRINTING)
-    Serial.println("lwdtFeed()");
-  #endif
-}
 
 namespace {
     MiningConfig *configuration = new MiningConfig(
@@ -316,15 +307,7 @@ namespace {
 
 } // End of namespace
 
-MiningJob *job[1];
-
-void task1_func(void *) {
-    VOID SETUP() { }
-
-    VOID LOOP() {
-      job[0]->mine();
-    }
-}
+MiningJob *job;
 
 void setup() {
     #if defined(DISABLE_BROWNOUT)
@@ -357,7 +340,7 @@ void setup() {
     #endif
 
     WALLET_ID = String(random(0, 2811)); // Needed for miner grouping in the wallet
-    job[0] = new MiningJob(0, configuration);
+    job = new MiningJob(0, configuration);
 
     #if defined(USE_DHT)
         #if defined(SERIAL_PRINTING)
@@ -391,13 +374,12 @@ void setup() {
     // Fastest clock mode for 32s
     setCpuFrequencyMhz(240);
 
-    job[0]->blink(BLINK_SETUP_COMPLETE);
+    job->blink(BLINK_SETUP_COMPLETE);
 
     mutexClientData = xSemaphoreCreateMutex();
     mutexConnectToServer = xSemaphoreCreateMutex();
 
     xTaskCreatePinnedToCore(system_events_func, "system_events_func", 10000, NULL, 1, NULL, 0);
-    xTaskCreatePinnedToCore(task1_func, "task1_func", 10000, NULL, 1, &Task1, 0);
 }
 
 void system_events_func(void* parameter) {
@@ -407,15 +389,6 @@ void system_events_func(void* parameter) {
   }
 }
 
-void single_core_loop() {
-    job[0]->mine();
-    
-    lwdtFeed();
-
-    VerifyWifi();
-    ArduinoOTA.handle();
-}
-
 void loop() {
-  delay(10);
+  job->mine();
 }
