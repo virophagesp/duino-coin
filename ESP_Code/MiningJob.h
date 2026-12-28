@@ -278,20 +278,7 @@ private:
                           + String(config->DUCO_USER));
         #endif
 
-        #if defined(USE_DS18B20)
-            sensors.requestTemperatures(); 
-            float temp = sensors.getTempCByIndex(0);
-            #if defined(SERIAL_PRINTING)
-              Serial.println("DS18B20 reading: " + String(temp) + "°C");
-            #endif
-        
-            client.print("JOB," +
-                         String(config->DUCO_USER) +
-                         SEP_TOKEN + config->START_DIFF + 
-                         SEP_TOKEN + String(config->MINER_KEY) + 
-                         SEP_TOKEN + "Temp:" + String(temp) + "*C" +
-                         END_TOKEN);
-        #elif defined(USE_DHT)
+        #if defined(USE_DHT)
             float temp = dht.readTemperature();
             float hum = dht.readHumidity();
             #if defined(SERIAL_PRINTING)

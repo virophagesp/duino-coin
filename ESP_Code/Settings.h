@@ -33,10 +33,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // ---------------------- IoT examples -------------------------- //
 // https://github.com/revoxhere/duino-coin/wiki/Duino's-take-on-the-Internet-of-Things
 
-// Uncomment the line below if you wish to use a DS18B20 temperature sensor (Duino IoT example)
-// NOTE: Mining performance should stay the same
-// #define USE_DS18B20
-
 // Uncomment the line below if you wish to use a DHT11/22 temperature and humidity sensor (Duino IoT example)
 // NOTE: Mining performance should stay the same
 // #define USE_DHT
@@ -63,17 +59,6 @@ extern unsigned long accepted_share_count = 0;
 extern String node_id = "";
 extern String WALLET_ID = "";
 extern unsigned int ping = 0;
-
-#if defined(USE_DS18B20)
-  // Install OneWire and DallasTemperature libraries if you get an error
-  #include <OneWire.h>
-  #include <DallasTemperature.h>
-  // Change 12 to the pin you've connected your sensor to
-  const int DSPIN = 12;
-  
-  OneWire oneWire(DSPIN);
-  DallasTemperature extern sensors(&oneWire);
-#endif
 
 #if defined(USE_DHT)
   // Install "DHT sensor library" if you get an error

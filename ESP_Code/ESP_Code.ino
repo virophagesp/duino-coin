@@ -235,17 +235,6 @@ void setup() {
         #endif
     #endif
 
-    #if defined(USE_DS18B20)
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Initializing DS18B20 sensor (Duino IoT)");
-        #endif
-        sensors.begin();
-        sensors.requestTemperatures(); 
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Test reading: " + String(sensors.getTempCByIndex(0)) + "°C");
-        #endif
-    #endif
-
     WiFi.mode(WIFI_STA); // Setup ESP in client mode
     //WiFi.disconnect(true);
     WiFi.setSleep(false);
