@@ -42,10 +42,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 
 // ------------------------ Displays ---------------------------- //
 
-// Uncomment to enable a 16x2 LCD screen on a direct bus to display mining info in real time
-// See line 150 for connections and initializer
-// #define DISPLAY_16X2
-
 // Uncomment if your device is a Duino BlushyBox device
 // #define BLUSHYBOX
 
@@ -110,16 +106,6 @@ extern unsigned int ping = 0;
   #define DHTTYPE DHT11
   
   DHT extern dht(DHTPIN, DHTTYPE);
-#endif
-
-#if defined(DISPLAY_16X2)
-    #include "Wire.h"
-    // Install "Adafruit_LiquidCrystal" if you get an error
-    #include "Adafruit_LiquidCrystal.h"
-
-    // initialize the library with the numbers of the interface pins
-    //                         RS E  D4 D5 D6 D7
-    Adafruit_LiquidCrystal lcd(1, 2, 3, 4, 5, 6);
 #endif
 
 
