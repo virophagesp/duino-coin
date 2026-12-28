@@ -120,8 +120,10 @@
   }
 
   void saveParamCallback(){
-    Serial.println("[CALLBACK] saveParamCallback fired");
-    Serial.println("PARAM customfieldid = " + getParam("customfieldid"));
+    #if defined(SERIAL_PRINTING)
+      Serial.println("[CALLBACK] saveParamCallback fired");
+      Serial.println("PARAM customfieldid = " + getParam("customfieldid"));
+    #endif
   }
 
   String getParam(String name){
@@ -180,7 +182,9 @@ void RestartESP(String msg) {
     }
 #else
     void lwdtFeed(void) {
-      Serial.println("lwdtFeed()");
+      #if defined(SERIAL_PRINTING)
+        Serial.println("lwdtFeed()");
+      #endif
     }
 #endif
 
@@ -364,7 +368,9 @@ namespace {
         
         WiFi.begin(SSID, PASSWORD);
         while(WiFi.status() != WL_CONNECTED) {
-            Serial.print(".");
+            #if defined(SERIAL_PRINTING)
+              Serial.print(".");
+            #endif
             delay(100);
         }
         VerifyWifi();
@@ -412,8 +418,8 @@ namespace {
                               });
         ArduinoOTA.onError([](ota_error_t error)
                            {
-                                Serial.printf("Error[%u]: ", error);
                                 #if defined(SERIAL_PRINTING)
+                                  Serial.printf("Error[%u]: ", error);
                                   if (error == OTA_AUTH_ERROR) Serial.println("Auth Failed");
                                   else if (error == OTA_BEGIN_ERROR) Serial.println("Begin Failed");
                                   else if (error == OTA_CONNECT_ERROR) Serial.println("Connect Failed");

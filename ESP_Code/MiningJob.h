@@ -278,7 +278,9 @@ private:
                 handleSystemEvents();
             }
             if (millis()-stopWatch>120000) {
-              Serial.println("Timeout after 120s. Forced restart..");
+              #if defined(SERIAL_PRINTING)
+                Serial.println("Timeout after 120s. Forced restart..");
+              #endif
               ESP.restart();
             }
         }
@@ -343,8 +345,10 @@ private:
     }
 
     void askForJob() {
-        Serial.println("Core [" + String(core) + "] - Asking for a new job for user: " 
-                        + String(config->DUCO_USER));
+        #if defined(SERIAL_PRINTING)
+          Serial.println("Core [" + String(core) + "] - Asking for a new job for user: " 
+                          + String(config->DUCO_USER));
+        #endif
 
         #if defined(USE_DS18B20)
             sensors.requestTemperatures(); 

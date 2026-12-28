@@ -442,7 +442,9 @@
                                 String difficulty, String sharerate, String ping, String accept_rate) {
       // Ran after each found share
       // Abstraction layer: displaying mining results
-      Serial.println("Displaying mining results");
+      #if defined(SERIAL_PRINTING)
+        Serial.println("Displaying mining results");
+      #endif
       
       #if defined(DISPLAY_SSD1306)
           u8g2.clearBuffer();
