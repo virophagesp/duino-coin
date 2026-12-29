@@ -46,97 +46,15 @@
 // Install TridentTD_EasyFreeRTOS32 if you get an error
 #include <TridentTD_EasyFreeRTOS32.h>
 
-void RestartESP(String msg) {
-  ESP.restart();
-  abort();
-}
+MiningJob *job;
 
-namespace {
+void setup() {
     MiningConfig *configuration = new MiningConfig(
         DUCO_USER,
         RIG_IDENTIFIER,
         MINER_KEY
     );
 
-    void UpdateHostPort(String input) {
-        // Thanks @ricaun for the code
-        DynamicJsonDocument doc(256);
-        deserializeJson(doc, input);
-
-        configuration->host = doc["ip"].as<String>().c_str();
-        configuration->port = doc["port"].as<int>();
-    }
-
-    void VerifyWifi() {
-      while (WiFi.status() != WL_CONNECTED 
-              || WiFi.localIP() == IPAddress(0, 0, 0, 0)
-              || WiFi.localIP() == IPAddress(192, 168, 4, 2) 
-              || WiFi.localIP() == IPAddress(192, 168, 4, 3)) {
-          WiFi.disconnect();
-          delay(500);
-          WiFi.reconnect();
-          delay(500);
-      }
-    }
-
-    String httpGetString(String URL) {
-        String payload = "";
-        
-        WiFiClientSecure client;
-        HTTPClient https;
-        client.setInsecure();
-
-        https.begin(client, URL);
-        https.addHeader("Accept", "*/*");
-        
-        int httpCode = https.GET();
-
-        if (httpCode == HTTP_CODE_OK || httpCode == HTTP_CODE_MOVED_PERMANENTLY) {
-            payload = https.getString();
-        } else {
-            VerifyWifi();
-        }
-        https.end();
-        return payload;
-    }
-
-    void SelectNode() {
-        String input = "";
-        int waitTime = 1;
-        int poolIndex = 0;
-
-        while (input == "") {
-            delay(waitTime * 1000);
-            
-            input = httpGetString("https://server.duinocoin.com/getPool");
-            
-            // Increase wait time till a maximum of 32 seconds
-            // (addresses: Limit connection requests on failure in ESP boards #1041)
-            waitTime *= 2;
-            if (waitTime > 32) 
-                RestartESP("Node fetch unavailable");
-        }
-
-        UpdateHostPort(input);
-      }
-
-    void SetupWifi() {
-      WiFi.begin(SSID, PASSWORD);
-      while(WiFi.status() != WL_CONNECTED) {
-          delay(100);
-      }
-      VerifyWifi();
-      
-      WiFi.config(WiFi.localIP(), WiFi.gatewayIP(), WiFi.subnetMask(), DNS_SERVER);
-
-      SelectNode();
-    }
-
-} // End of namespace
-
-MiningJob *job;
-
-void setup() {
     pinMode(2, OUTPUT);
 
     WALLET_ID = String(random(0, 2811)); // Needed for miner grouping in the wallet
@@ -146,7 +64,68 @@ void setup() {
     //WiFi.disconnect(true);
     WiFi.setSleep(false);
     
-    SetupWifi();
+    WiFi.begin(SSID, PASSWORD);
+    while(WiFi.status() != WL_CONNECTED) {
+        delay(100);
+    }
+    while (WiFi.status() != WL_CONNECTED 
+            || WiFi.localIP() == IPAddress(0, 0, 0, 0)
+            || WiFi.localIP() == IPAddress(192, 168, 4, 2) 
+            || WiFi.localIP() == IPAddress(192, 168, 4, 3)) {
+        WiFi.disconnect();
+        delay(500);
+        WiFi.reconnect();
+        delay(500);
+    }
+    
+    WiFi.config(WiFi.localIP(), WiFi.gatewayIP(), WiFi.subnetMask(), DNS_SERVER);
+
+    String input = "";
+    int waitTime = 1;
+    int poolIndex = 0;
+
+    while (input == "") {
+        delay(waitTime * 1000);
+        
+        WiFiClientSecure client;
+        HTTPClient https;
+        client.setInsecure();
+
+        https.begin(client, "https://server.duinocoin.com/getPool");
+        https.addHeader("Accept", "*/*");
+        
+        int httpCode = https.GET();
+
+        if (httpCode == HTTP_CODE_OK || httpCode == HTTP_CODE_MOVED_PERMANENTLY) {
+            input = https.getString();
+        } else {
+            while (WiFi.status() != WL_CONNECTED 
+                    || WiFi.localIP() == IPAddress(0, 0, 0, 0)
+                    || WiFi.localIP() == IPAddress(192, 168, 4, 2) 
+                    || WiFi.localIP() == IPAddress(192, 168, 4, 3)) {
+                WiFi.disconnect();
+                delay(500);
+                WiFi.reconnect();
+                delay(500);
+            }
+        }
+        https.end();
+        
+        // Increase wait time till a maximum of 32 seconds
+        // (addresses: Limit connection requests on failure in ESP boards #1041)
+        waitTime *= 2;
+        if (waitTime > 32) {
+            ESP.restart();
+            abort();
+        }
+      }
+
+    // Thanks @ricaun for the code
+    DynamicJsonDocument doc(256);
+    deserializeJson(doc, input);
+
+    configuration->host = doc["ip"].as<String>().c_str();
+    configuration->port = doc["port"].as<int>();
 
     // Fastest clock mode for 32s
     setCpuFrequencyMhz(240);
