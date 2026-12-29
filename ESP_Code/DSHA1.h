@@ -1,8 +1,6 @@
 #ifndef DSHA1_H
 #define DSHA1_H
 
-#include <Arduino.h>
-
 class DSHA1 {
     
 public:

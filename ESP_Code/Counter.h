@@ -1,9 +1,6 @@
 #ifndef _COUNTER_H_
 #define _COUNTER_H_
 
-#include <Arduino.h>
-#include <string.h>
-
 template <unsigned int max_digits>
 class Counter {
 

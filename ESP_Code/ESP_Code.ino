@@ -27,24 +27,12 @@
   https://github.com/revoxhere/duino-coin/issues/832 */
 #include <ArduinoJson.h>
 
-#include <ESPmDNS.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
-#include <WebServer.h>
 #include <WiFiClientSecure.h>
-
-#include <WiFiUdp.h>
-#include <WiFiClient.h>
-#include <Ticker.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
 
 #include "MiningJob.h"
 #include "Settings.h"
-
-// Install TridentTD_EasyFreeRTOS32 if you get an error
-#include <TridentTD_EasyFreeRTOS32.h>
 
 MiningJob *job;
 

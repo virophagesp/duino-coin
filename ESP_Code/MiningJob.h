@@ -3,12 +3,6 @@
 #ifndef MINING_JOB_H
 #define MINING_JOB_H
 
-#include <Arduino.h>
-#include <assert.h>
-#include <string.h>
-#include <Ticker.h>
-#include <WiFiClient.h>
-
 #include "DSHA1.h"
 #include "Counter.h"
 #include "Settings.h"
