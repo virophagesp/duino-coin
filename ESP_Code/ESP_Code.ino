@@ -137,10 +137,10 @@ namespace {
 MiningJob *job;
 
 void setup() {
-    pinMode(LED_BUILTIN, OUTPUT);
+    pinMode(2, OUTPUT);
 
     WALLET_ID = String(random(0, 2811)); // Needed for miner grouping in the wallet
-    job = new MiningJob(0, configuration);
+    job = new MiningJob(configuration);
 
     WiFi.mode(WIFI_STA); // Setup ESP in client mode
     //WiFi.disconnect(true);
@@ -151,7 +151,7 @@ void setup() {
     // Fastest clock mode for 32s
     setCpuFrequencyMhz(240);
 
-    job->blink(BLINK_SETUP_COMPLETE);
+    digitalWrite(2, LED_DEFAULT);
 }
 
 void loop() {

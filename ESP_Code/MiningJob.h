@@ -48,19 +48,13 @@ class MiningJob {
 
 public:
     MiningConfig *config;
-    int core = 0;
 
-    MiningJob(int core, MiningConfig *config) {
-        this->core = core;
+    MiningJob(MiningConfig *config) {
         this->config = config;
         this->client_buffer = "";
         dsha1 = new DSHA1();
         dsha1->warmup();
         generateRigIdentifier();
-    }
-
-    void blink(uint8_t count, uint8_t pin = LED_BUILTIN) {
-        digitalWrite(LED_BUILTIN, LED_DEFAULT);
     }
 
     bool max_micros_elapsed(unsigned long current, unsigned long max_elapsed) {
@@ -103,13 +97,8 @@ public:
                 unsigned long elapsed_time = micros() - start_time;
                 float elapsed_time_s = elapsed_time * .000001f;
 
-                if (String(core) == "0") {
-                    hashrate = counter / elapsed_time_s;
-                    submit(counter, hashrate, elapsed_time_s);
-                } else {
-                    hashrate_core_two = counter / elapsed_time_s;
-                    submit(counter, hashrate_core_two, elapsed_time_s);
-                }
+                hashrate = counter / elapsed_time_s;
+                submit(counter, hashrate, elapsed_time_s);
                 
                 break;
             }
@@ -168,8 +157,6 @@ private:
         }
         
         waitForClientData();
-
-        blink(BLINK_CLIENT_CONNECT); 
     }
 
     void waitForClientData() {
