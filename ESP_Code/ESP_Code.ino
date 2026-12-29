@@ -48,11 +48,6 @@
 #include <TridentTD_EasyFreeRTOS32.h>
 
 void RestartESP(String msg) {
-  #if defined(SERIAL_PRINTING)
-    Serial.println(msg);
-    Serial.println("Restarting ESP...");
-  #endif
-
   ESP.restart();
   abort();
 }
@@ -75,10 +70,6 @@ namespace {
         configuration->host = doc["ip"].as<String>().c_str();
         configuration->port = doc["port"].as<int>();
         node_id = String(name);
-
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Poolpicker selected the best mining node: " + node_id);
-        #endif
     }
 
     void VerifyWifi() {
@@ -86,9 +77,6 @@ namespace {
               || WiFi.localIP() == IPAddress(0, 0, 0, 0)
               || WiFi.localIP() == IPAddress(192, 168, 4, 2) 
               || WiFi.localIP() == IPAddress(192, 168, 4, 3)) {
-          #if defined(SERIAL_PRINTING)
-            Serial.println("WiFi reconnecting...");
-          #endif
           WiFi.disconnect();
           delay(500);
           WiFi.reconnect();
@@ -107,17 +95,11 @@ namespace {
         https.addHeader("Accept", "*/*");
         
         int httpCode = https.GET();
-        #if defined(SERIAL_PRINTING)
-            Serial.printf("HTTP Response code: %d\n", httpCode);
-        #endif
 
         if (httpCode == HTTP_CODE_OK || httpCode == HTTP_CODE_MOVED_PERMANENTLY) {
             payload = https.getString();
         } else {
-            #if defined(SERIAL_PRINTING)
-               Serial.printf("Error fetching node from poolpicker: %s\n", https.errorToString(httpCode).c_str());
-               VerifyWifi();
-            #endif
+            VerifyWifi();
         }
         https.end();
         return payload;
@@ -129,9 +111,6 @@ namespace {
         int poolIndex = 0;
 
         while (input == "") {
-            #if defined(SERIAL_PRINTING)
-              Serial.println("Fetching mining node from the poolpicker in " + String(waitTime) + "s");
-            #endif
             delay(waitTime * 1000);
             
             input = httpGetString("https://server.duinocoin.com/getPool");
@@ -147,29 +126,13 @@ namespace {
       }
 
     void SetupWifi() {
-      #if defined(SERIAL_PRINTING)
-          Serial.println("Connecting to: " + String(SSID));
-      #endif
-      
       WiFi.begin(SSID, PASSWORD);
       while(WiFi.status() != WL_CONNECTED) {
-          #if defined(SERIAL_PRINTING)
-            Serial.print(".");
-          #endif
           delay(100);
       }
       VerifyWifi();
       
       WiFi.config(WiFi.localIP(), WiFi.gatewayIP(), WiFi.subnetMask(), DNS_SERVER);
-
-      #if defined(SERIAL_PRINTING)
-          Serial.println("\n\nSuccessfully connected to WiFi");
-          Serial.println("Rig name: " + String(RIG_IDENTIFIER));
-          Serial.println("Local IP address: " + WiFi.localIP().toString());
-          Serial.println("Gateway: " + WiFi.gatewayIP().toString());
-          Serial.println("DNS: " + WiFi.dnsIP().toString());
-          Serial.println();
-      #endif
 
       SelectNode();
     }
@@ -178,33 +141,16 @@ namespace {
         // Prepare OTA handler
         ArduinoOTA.onStart([]()
                            { 
-                             #if defined(SERIAL_PRINTING)
-                               Serial.println("Start"); 
-                             #endif
                            });
         ArduinoOTA.onEnd([]()
                          { 
-                            #if defined(SERIAL_PRINTING)
-                              Serial.println("\nEnd"); 
-                            #endif
                          });
         ArduinoOTA.onProgress([](unsigned int progress, unsigned int total)
                               { 
-                                 #if defined(SERIAL_PRINTING)
-                                   Serial.printf("Progress: %u%%\r", (progress / (total / 100))); 
-                                 #endif
                               });
         ArduinoOTA.onError([](ota_error_t error)
                            {
-                                #if defined(SERIAL_PRINTING)
-                                  Serial.printf("Error[%u]: ", error);
-                                  if (error == OTA_AUTH_ERROR) Serial.println("Auth Failed");
-                                  else if (error == OTA_BEGIN_ERROR) Serial.println("Begin Failed");
-                                  else if (error == OTA_CONNECT_ERROR) Serial.println("Connect Failed");
-                                  else if (error == OTA_RECEIVE_ERROR) Serial.println("Receive Failed");
-                                  else if (error == OTA_END_ERROR) Serial.println("End Failed");
-                                #endif
-                          });
+                           });
 
         ArduinoOTA.setHostname(RIG_IDENTIFIER); // Give port a name
         ArduinoOTA.begin();
@@ -215,10 +161,6 @@ namespace {
 MiningJob *job;
 
 void setup() {
-    #if defined(SERIAL_PRINTING)
-        Serial.begin(SERIAL_BAUDRATE);
-        Serial.println("\n\nDuino-Coin " + String(configuration->MINER_VER));
-    #endif
     pinMode(LED_BUILTIN, OUTPUT);
 
     WALLET_ID = String(random(0, 2811)); // Needed for miner grouping in the wallet

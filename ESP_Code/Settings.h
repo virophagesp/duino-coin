@@ -20,9 +20,6 @@ extern const char PASSWORD[] = "PASSW0RD";
 // Replace HIGH with LOW to switch light off during mining, only works if LED blinking disabled
 #define LED_DEFAULT HIGH
 
-// Comment out the line below if you wish to disable Serial printing
-#define SERIAL_PRINTING
-
 // Edit the line below if you wish to change the serial speed (low values may reduce performance but are less prone to interference)
 #define SERIAL_BAUDRATE 500000
 

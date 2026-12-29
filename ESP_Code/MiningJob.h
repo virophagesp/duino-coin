@@ -156,19 +156,12 @@ private:
         AutoRigName = "ESP32-" + String(fullChip);
         AutoRigName.toUpperCase();
         config->RIG_IDENTIFIER = AutoRigName.c_str();
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Core [" + String(core) + "] - Rig identifier: "
-                          + config->RIG_IDENTIFIER);
-        #endif
     }
 
     void connectToNode() {
         if (client.connected()) return;
 
         unsigned int stopWatch = millis();
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Core [" + String(core) + "] - Connecting to a Duino-Coin node...");
-        #endif
         while (!client.connect(config->host.c_str(), config->port)) {
             if (max_micros_elapsed(micros(), 100000)) {
                 handleSystemEvents();
@@ -177,19 +170,11 @@ private:
         }
         
         waitForClientData();
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Core [" + String(core) + "] - Connected. Node reported version: "
-                          + client_buffer);
-        #endif
 
         blink(BLINK_CLIENT_CONNECT); 
 
         /* client.print("MOTD" + END_TOKEN);
-        waitForClientData();
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Core [" + String(core) + "] - MOTD: "
-                          + client_buffer);
-        #endif */
+        waitForClientData(); */
     }
 
     void waitForClientData() {
@@ -206,9 +191,6 @@ private:
                 handleSystemEvents();
             }
             if (millis()-stopWatch>120000) {
-              #if defined(SERIAL_PRINTING)
-                Serial.println("Timeout after 120s. Forced restart..");
-              #endif
               ESP.restart();
             }
         }
@@ -231,17 +213,6 @@ private:
         if (client_buffer == "GOOD") {
           accepted_share_count++;
         }
-
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Core [" + String(core) + "] - " +
-                          client_buffer +
-                          " share #" + String(share_count) +
-                          " (" + String(counter) + ")" +
-                          " hashrate: " + String(hashrate / 1000, 2) + " kH/s (" +
-                          String(elapsed_time_s) + "s) " + 
-                          "Ping: " + String(ping) + "ms " +
-                          "(" + node_id + ")\n");
-        #endif
     }
 
     bool parse() {
@@ -273,11 +244,6 @@ private:
     }
 
     void askForJob() {
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Core [" + String(core) + "] - Asking for a new job for user: " 
-                          + String(config->DUCO_USER));
-        #endif
-
         client.print("JOB," +
                      String(config->DUCO_USER) +
                      SEP_TOKEN + config->START_DIFF + 
@@ -285,19 +251,8 @@ private:
                      END_TOKEN);
 
         waitForClientData();
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Core [" + String(core) + "] - Received job with size of "
-                          + String(client_buffer.length()) 
-                          + " bytes " + client_buffer);
-        #endif
 
         parse();
-        #if defined(SERIAL_PRINTING)
-          Serial.println("Core [" + String(core) + "] - Parsed job: " 
-                          + getLastBlockHash() + " " 
-                          + getExpectedHashStr() + " " 
-                          + String(getDifficulty()));
-        #endif
     }
 
     const String &getLastBlockHash() const { return last_block_hash; }
