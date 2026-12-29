@@ -54,7 +54,24 @@ public:
         this->client_buffer = "";
         dsha1 = new DSHA1();
         dsha1->warmup();
-        generateRigIdentifier();
+
+        String AutoRigName = "";
+
+        uint64_t chip_id = ESP.getEfuseMac();
+        uint16_t chip = (uint16_t)(chip_id >> 32); // Prepare to print a 64 bit value into a char array
+        char fullChip[23];
+        snprintf(fullChip, 23, "%04X%08X", chip,
+                (uint32_t)chip_id); // Store the (actually) 48 bit chip_id into a char array
+
+        chipID = String(fullChip);
+
+        if (strcmp(config->RIG_IDENTIFIER.c_str(), "Auto") == 0) {
+            // Autogenerate ID if required
+            AutoRigName = "ESP32-" + String(fullChip);
+            AutoRigName.toUpperCase();
+            config->RIG_IDENTIFIER = AutoRigName.c_str();
+        }
+
     }
 
     bool max_micros_elapsed(unsigned long current, unsigned long max_elapsed) {
@@ -73,8 +90,45 @@ public:
     }
 
     void mine() {
-        connectToNode();
-        askForJob();
+        if (!client.connected()) {
+            unsigned int stopWatch = millis();
+            while (!client.connect(config->host.c_str(), config->port)) {
+                if (max_micros_elapsed(micros(), 100000)) {
+                    handleSystemEvents();
+                } 
+                if (millis()-stopWatch>100000) ESP.restart();
+            }
+            
+            waitForClientData();
+        }
+
+        client.print("JOB," +
+                     String(config->DUCO_USER) +
+                     SEP_TOKEN + config->START_DIFF + 
+                     SEP_TOKEN + String(config->MINER_KEY) + 
+                     END_TOKEN);
+
+        waitForClientData();
+
+        // Create a non-constant copy of the input string
+        char *job_str_copy = strdup(client_buffer.c_str());
+
+        if (job_str_copy) {
+            String tokens[3];
+            char *token = strtok(job_str_copy, ",");
+            for (int i = 0; token != NULL && i < 3; i++) {
+                tokens[i] = token;
+                token = strtok(NULL, ",");
+            }
+
+            last_block_hash = tokens[0];
+            expected_hash_str = tokens[1];
+            hexStringToUint8Array(expected_hash_str, expected_hash, 20);
+            difficulty = tokens[2].toInt() * 100 + 1;
+
+            // Free the memory allocated by strdup
+            free(job_str_copy);
+        }
           
         dsha1->reset().write((const unsigned char *)getLastBlockHash().c_str(), getLastBlockHash().length());
 
@@ -98,7 +152,17 @@ public:
                 float elapsed_time_s = elapsed_time * .000001f;
 
                 hashrate = counter / elapsed_time_s;
-                submit(counter, hashrate, elapsed_time_s);
+
+                client.print(String(counter) +
+                            SEP_TOKEN + String(hashrate) +
+                            SEP_TOKEN + MINER_BANNER +
+                            SPC_TOKEN + config->MINER_VER +
+                            SEP_TOKEN + config->RIG_IDENTIFIER +
+                            SEP_TOKEN + "DUCOID" + String(chipID) +
+                            SEP_TOKEN + String(WALLET_ID) +
+                            END_TOKEN);
+
+                waitForClientData();
                 
                 break;
             }
@@ -126,39 +190,6 @@ private:
         return uint8Array;
     }
 
-    void generateRigIdentifier() {
-        String AutoRigName = "";
-
-        uint64_t chip_id = ESP.getEfuseMac();
-        uint16_t chip = (uint16_t)(chip_id >> 32); // Prepare to print a 64 bit value into a char array
-        char fullChip[23];
-        snprintf(fullChip, 23, "%04X%08X", chip,
-                (uint32_t)chip_id); // Store the (actually) 48 bit chip_id into a char array
-
-        chipID = String(fullChip);
-
-        if (strcmp(config->RIG_IDENTIFIER.c_str(), "Auto") != 0)
-            return;
-        // Autogenerate ID if required
-        AutoRigName = "ESP32-" + String(fullChip);
-        AutoRigName.toUpperCase();
-        config->RIG_IDENTIFIER = AutoRigName.c_str();
-    }
-
-    void connectToNode() {
-        if (client.connected()) return;
-
-        unsigned int stopWatch = millis();
-        while (!client.connect(config->host.c_str(), config->port)) {
-            if (max_micros_elapsed(micros(), 100000)) {
-                handleSystemEvents();
-            } 
-            if (millis()-stopWatch>100000) ESP.restart();
-        }
-        
-        waitForClientData();
-    }
-
     void waitForClientData() {
         client_buffer = "";
         unsigned int stopWatch = millis();
@@ -176,53 +207,6 @@ private:
               ESP.restart();
             }
         }
-    }
-
-    void submit(unsigned long counter, float hashrate, float elapsed_time_s) {
-        client.print(String(counter) +
-                     SEP_TOKEN + String(hashrate) +
-                     SEP_TOKEN + MINER_BANNER +
-                     SPC_TOKEN + config->MINER_VER +
-                     SEP_TOKEN + config->RIG_IDENTIFIER +
-                     SEP_TOKEN + "DUCOID" + String(chipID) +
-                     SEP_TOKEN + String(WALLET_ID) +
-                     END_TOKEN);
-
-        waitForClientData();
-    }
-
-    void parse() {
-        // Create a non-constant copy of the input string
-        char *job_str_copy = strdup(client_buffer.c_str());
-
-        if (job_str_copy) {
-            String tokens[3];
-            char *token = strtok(job_str_copy, ",");
-            for (int i = 0; token != NULL && i < 3; i++) {
-                tokens[i] = token;
-                token = strtok(NULL, ",");
-            }
-
-            last_block_hash = tokens[0];
-            expected_hash_str = tokens[1];
-            hexStringToUint8Array(expected_hash_str, expected_hash, 20);
-            difficulty = tokens[2].toInt() * 100 + 1;
-
-            // Free the memory allocated by strdup
-            free(job_str_copy);
-        }
-    }
-
-    void askForJob() {
-        client.print("JOB," +
-                     String(config->DUCO_USER) +
-                     SEP_TOKEN + config->START_DIFF + 
-                     SEP_TOKEN + String(config->MINER_KEY) + 
-                     END_TOKEN);
-
-        waitForClientData();
-
-        parse();
     }
 
     const String &getLastBlockHash() const { return last_block_hash; }
