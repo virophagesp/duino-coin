@@ -34,7 +34,6 @@
 #include <WiFiClientSecure.h>
 
 #include <WiFiUdp.h>
-#include <ArduinoOTA.h>
 #include <WiFiClient.h>
 #include <Ticker.h>
 #include <stdint.h>
@@ -59,17 +58,13 @@ namespace {
         MINER_KEY
     );
 
-    EasyMutex mutexClientData, mutexConnectToServer;
-
     void UpdateHostPort(String input) {
         // Thanks @ricaun for the code
         DynamicJsonDocument doc(256);
         deserializeJson(doc, input);
-        const char *name = doc["name"];
 
         configuration->host = doc["ip"].as<String>().c_str();
         configuration->port = doc["port"].as<int>();
-        node_id = String(name);
     }
 
     void VerifyWifi() {
@@ -137,25 +132,6 @@ namespace {
       SelectNode();
     }
 
-    void SetupOTA() {
-        // Prepare OTA handler
-        ArduinoOTA.onStart([]()
-                           { 
-                           });
-        ArduinoOTA.onEnd([]()
-                         { 
-                         });
-        ArduinoOTA.onProgress([](unsigned int progress, unsigned int total)
-                              { 
-                              });
-        ArduinoOTA.onError([](ota_error_t error)
-                           {
-                           });
-
-        ArduinoOTA.setHostname(RIG_IDENTIFIER); // Give port a name
-        ArduinoOTA.begin();
-    }
-
 } // End of namespace
 
 MiningJob *job;
@@ -171,24 +147,11 @@ void setup() {
     WiFi.setSleep(false);
     
     SetupWifi();
-    SetupOTA();
 
     // Fastest clock mode for 32s
     setCpuFrequencyMhz(240);
 
     job->blink(BLINK_SETUP_COMPLETE);
-
-    mutexClientData = xSemaphoreCreateMutex();
-    mutexConnectToServer = xSemaphoreCreateMutex();
-
-    xTaskCreatePinnedToCore(system_events_func, "system_events_func", 10000, NULL, 1, NULL, 0);
-}
-
-void system_events_func(void* parameter) {
-  while (true) {
-    delay(10);
-    ArduinoOTA.handle();
-  }
 }
 
 void loop() {

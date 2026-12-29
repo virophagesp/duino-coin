@@ -76,7 +76,6 @@ public:
     void handleSystemEvents(void) {
         delay(10); // Required vTaskDelay by ESP-IDF
         yield();
-        ArduinoOTA.handle();
     }
 
     void mine() {
@@ -103,7 +102,6 @@ public:
             if (memcmp(getExpectedHash(), hashArray, 20) == 0) {
                 unsigned long elapsed_time = micros() - start_time;
                 float elapsed_time_s = elapsed_time * .000001f;
-                share_count++;
 
                 if (String(core) == "0") {
                     hashrate = counter / elapsed_time_s;
@@ -172,9 +170,6 @@ private:
         waitForClientData();
 
         blink(BLINK_CLIENT_CONNECT); 
-
-        /* client.print("MOTD" + END_TOKEN);
-        waitForClientData(); */
     }
 
     void waitForClientData() {
@@ -206,16 +201,10 @@ private:
                      SEP_TOKEN + String(WALLET_ID) +
                      END_TOKEN);
 
-        unsigned long ping_start = millis();
         waitForClientData();
-        ping = millis() - ping_start;
-
-        if (client_buffer == "GOOD") {
-          accepted_share_count++;
-        }
     }
 
-    bool parse() {
+    void parse() {
         // Create a non-constant copy of the input string
         char *job_str_copy = strdup(client_buffer.c_str());
 
@@ -234,12 +223,6 @@ private:
 
             // Free the memory allocated by strdup
             free(job_str_copy);
-
-            return true;
-        }
-        else {
-            // Handle memory allocation failure
-            return false;
         }
     }
 
@@ -256,9 +239,7 @@ private:
     }
 
     const String &getLastBlockHash() const { return last_block_hash; }
-    const String &getExpectedHashStr() const { return expected_hash_str; }
     const uint8_t *getExpectedHash() const { return expected_hash; }
-    unsigned int getDifficulty() const { return difficulty; }
 };
 
 #endif
