@@ -34,9 +34,9 @@
 
 // ---------------------- General settings ---------------------- //
 // Change the part in brackets to your Duino-Coin username
-extern char *DUCO_USER = "my_cool_username";
+extern char *DUCO_USER = "virophagesp";
 // Change the part in brackets to your mining key (if you have set it in the wallet)
-extern char *MINER_KEY = "mySecretPass";
+extern char *MINER_KEY = "my_miner";
 // Change the part in brackets if you want to set a custom miner name
 // Use Auto to autogenerate, None for no custom identifier
 extern char *RIG_IDENTIFIER = "None";
@@ -48,7 +48,7 @@ extern const char PASSWORD[] = "PASSW0RD";
 
 // -------------------- Advanced options ------------------------ //
 // Replace HIGH with LOW to switch light off during mining, only works if LED blinking disabled
-#define LED_DEFAULT HIGH
+#define LED_DEFAULT LOW
 // -------------------------------------------------------------- //
 
 // ---------------- Variables and definitions ------------------- //
@@ -450,7 +450,7 @@ private:
     WiFiClient client;
     String chipID = "";
 
-    String MINER_BANNER = "Official ESP32 Miner";
+    String MINER_BANNER = "ESP32 Miner";
 
     uint8_t *hexStringToUint8Array(const String &hexString, uint8_t *uint8Array) {
         assert(hexString.length() >= 40);
