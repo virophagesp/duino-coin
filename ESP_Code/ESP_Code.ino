@@ -66,8 +66,6 @@ IPAddress DNS_SERVER(1, 1, 1, 1); // Cloudflare DNS server
 class DSHA1 {
     
 public:
-    static const size_t OUTPUT_SIZE = 20;
-
     DSHA1() {
         initialize(s);
     }
@@ -94,7 +92,7 @@ public:
         return *this;
     }
 
-    void finalize(unsigned char hash[OUTPUT_SIZE]) {
+    void finalize(unsigned char hash[20]) {
         const unsigned char pad[64] = {0x80};
         unsigned char sizedesc[8];
         writeBE64(sizedesc, bytes << 3);
@@ -110,13 +108,6 @@ public:
     DSHA1 &reset() {
         bytes = 0;
         initialize(s);
-        return *this;
-    }
-
-    // Warmup the cache and get a boost in performance
-    DSHA1 &warmup() {
-        uint8_t warmup[20];
-        this->write((uint8_t *)"warmupwarmupwa", 20).finalize(warmup);
         return *this;
     }
 
@@ -264,9 +255,7 @@ template <unsigned int max_digits>
 class Counter {
 
 public:
-  Counter() { reset(); }
-
-  void reset() {
+  Counter() {
     memset(buffer, '0', max_digits);
     buffer[max_digits] = '\0';
     val = 0;
@@ -307,22 +296,11 @@ protected:
 };
 
 
-// https://github.com/esp8266/Arduino/blob/master/cores/esp8266/TypeConversion.cpp
-const char base36Chars[36] PROGMEM = {
-    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 
-    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'
-};
-
 const uint8_t base36CharValues[75] PROGMEM{
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0, 0,                                                                        // 0 to 9
     10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 0, 0, 0, 0, 0, 0, // Upper case letters
     10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35                    // Lower case letters
 };
-
-#define SPC_TOKEN ' '
-#define END_TOKEN '\n'
-#define SEP_TOKEN ','
-#define IOT_TOKEN '@'
 
 struct MiningConfig {
     String host = "";
@@ -347,7 +325,6 @@ public:
         this->config = config;
         this->client_buffer = "";
         dsha1 = new DSHA1();
-        dsha1->warmup();
 
         String AutoRigName = "";
 
@@ -398,9 +375,9 @@ public:
 
         client.print("JOB," +
                      String(config->DUCO_USER) +
-                     SEP_TOKEN + config->START_DIFF + 
-                     SEP_TOKEN + String(config->MINER_KEY) + 
-                     END_TOKEN);
+                     ',' + config->START_DIFF + 
+                     ',' + String(config->MINER_KEY) + 
+                     '\n');
 
         waitForClientData();
 
@@ -417,7 +394,7 @@ public:
 
             last_block_hash = tokens[0];
             expected_hash_str = tokens[1];
-            hexStringToUint8Array(expected_hash_str, expected_hash, 20);
+            hexStringToUint8Array(expected_hash_str, expected_hash);
             difficulty = tokens[2].toInt() * 100 + 1;
 
             // Free the memory allocated by strdup
@@ -448,13 +425,13 @@ public:
                 hashrate = counter / elapsed_time_s;
 
                 client.print(String(counter) +
-                            SEP_TOKEN + String(hashrate) +
-                            SEP_TOKEN + MINER_BANNER +
-                            SPC_TOKEN + config->MINER_VER +
-                            SEP_TOKEN + config->RIG_IDENTIFIER +
-                            SEP_TOKEN + "DUCOID" + String(chipID) +
-                            SEP_TOKEN + String(WALLET_ID) +
-                            END_TOKEN);
+                            ',' + String(hashrate) +
+                            ',' + MINER_BANNER +
+                            ' ' + config->MINER_VER +
+                            ',' + config->RIG_IDENTIFIER +
+                            ',' + "DUCOID" + String(chipID) +
+                            ',' + String(WALLET_ID) +
+                            '\n');
 
                 waitForClientData();
                 
@@ -475,10 +452,10 @@ private:
 
     String MINER_BANNER = "Official ESP32 Miner";
 
-    uint8_t *hexStringToUint8Array(const String &hexString, uint8_t *uint8Array, const uint32_t arrayLength) {
-        assert(hexString.length() >= arrayLength * 2);
+    uint8_t *hexStringToUint8Array(const String &hexString, uint8_t *uint8Array) {
+        assert(hexString.length() >= 40);
         const char *hexChars = hexString.c_str();
-        for (uint32_t i = 0; i < arrayLength; ++i) {
+        for (uint32_t i = 0; i < 20; ++i) {
             uint8Array[i] = (pgm_read_byte(base36CharValues + hexChars[i * 2] - '0') << 4) + pgm_read_byte(base36CharValues + hexChars[i * 2 + 1] - '0');
         }
         return uint8Array;
@@ -489,8 +466,8 @@ private:
         unsigned int stopWatch = millis();
         while (client.connected()) {
             if (client.available()) {
-                client_buffer = client.readStringUntil(END_TOKEN);
-                if (client_buffer.length() == 1 && client_buffer[0] == END_TOKEN)
+                client_buffer = client.readStringUntil('\n');
+                if (client_buffer.length() == 1 && client_buffer[0] == '\n')
                     client_buffer = "???\n"; // NOTE: Should never happen
                 break;
             }
