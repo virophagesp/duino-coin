@@ -64,8 +64,17 @@ IPAddress DNS_SERVER(1, 1, 1, 1); // Cloudflare DNS server
 
 
 class DSHA1 {
-    
 public:
+    
+  uint32_t s[5];
+  unsigned char buf[64];
+  uint64_t bytes;
+
+  const uint32_t k1 = 0x5A827999ul;
+  const uint32_t k2 = 0x6ED9EBA1ul;
+  const uint32_t k3 = 0x8F1BBCDCul;
+  const uint32_t k4 = 0xCA62C1D6ul;
+
   DSHA1() {
     initialize(s);
   }
@@ -110,16 +119,6 @@ public:
     initialize(s);
     return *this;
   }
-
-private:
-  uint32_t s[5];
-  unsigned char buf[64];
-  uint64_t bytes;
-
-  const uint32_t k1 = 0x5A827999ul;
-  const uint32_t k2 = 0x6ED9EBA1ul;
-  const uint32_t k3 = 0x8F1BBCDCul;
-  const uint32_t k4 = 0xCA62C1D6ul;
 
   uint32_t inline f1(uint32_t b, uint32_t c, uint32_t d) { return d ^ (b & (c ^ d)); }
   uint32_t inline f2(uint32_t b, uint32_t c, uint32_t d) { return b ^ c ^ d; }
@@ -253,8 +252,12 @@ private:
 
 template <unsigned int max_digits>
 class Counter {
-
 public:
+
+  char buffer[max_digits + 1];
+  unsigned int val;
+  size_t len;
+
   Counter() {
     memset(buffer, '0', max_digits);
     buffer[max_digits] = '\0';
@@ -272,7 +275,6 @@ public:
   inline const char *c_str() const { return buffer + max_digits - len; }
   inline size_t strlen() const { return len; }
 
-protected:
   inline void inc_string(char *c) {
     // In theory, the line below should be uncommented to avoid writing outside the buffer. In practice however,
     // with max_digits set to 10 or more, we can fit all possible unsigned 32-bit integers in the buffer.
@@ -288,11 +290,6 @@ protected:
       len = max(max_digits - (c - buffer) + 1, len);
     }
   }
-
-protected:
-  char buffer[max_digits + 1];
-  unsigned int val;
-  size_t len;
 };
 
 
@@ -317,9 +314,20 @@ struct MiningConfig {
 };
 
 class MiningJob {
-
 public:
+
   MiningConfig *config;
+
+  String client_buffer;
+  uint8_t hashArray[20];
+  String last_block_hash;
+  String expected_hash_str;
+  uint8_t expected_hash[20];
+  DSHA1 *dsha1;
+  WiFiClient client;
+  String chipID = "";
+
+  String MINER_BANNER = "ESP32 Miner";
 
   MiningJob(MiningConfig *config) {
     this->config = config;
@@ -439,18 +447,6 @@ public:
       }
     }
   }
-
-private:
-  String client_buffer;
-  uint8_t hashArray[20];
-  String last_block_hash;
-  String expected_hash_str;
-  uint8_t expected_hash[20];
-  DSHA1 *dsha1;
-  WiFiClient client;
-  String chipID = "";
-
-  String MINER_BANNER = "ESP32 Miner";
 
   uint8_t *hexStringToUint8Array(const String &hexString, uint8_t *uint8Array) {
     assert(hexString.length() >= 40);
